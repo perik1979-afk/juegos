@@ -15,3 +15,4 @@ Colección de juegos caseros publicados con GitHub Pages.
    { archivo: "juegos/mi-juego/index.html", emoji: "🚀", titulo: "Mi juego", desc: "Descripción corta" },
    ```
 3. Haz commit y push. En 1-2 minutos el juego aparece en la portada.
+- Despliegue automático activo: cada push a main se publica solo en Cloudflare.
