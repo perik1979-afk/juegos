@@ -11,10 +11,13 @@ jobs:
     name: Desplegar en Cloudflare Workers
     steps:
       - uses: actions/checkout@v4
-      - name: Publicar con wrangler
-        uses: cloudflare/wrangler-action@v3
+      - uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: eff1f27e6784c44c3b385ad8dd226bef
-          command: deploy
-          packageManager: npm
+          node-version: 22
+      - name: Instalar wrangler
+        run: npm install --no-fund --no-audit wrangler@4
+      - name: Publicar
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: eff1f27e6784c44c3b385ad8dd226bef
