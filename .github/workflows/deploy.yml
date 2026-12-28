@@ -1,0 +1,20 @@
+name: Deploy a Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    name: Desplegar en Cloudflare Workers
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar con wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: eff1f27e6784c44c3b385ad8dd226bef
+          command: deploy
+          packageManager: npm
