@@ -269,6 +269,9 @@ a{color:var(--acc)}
       <button data-m="fam" class="on">🎨 Familias</button>
       <button data-m="blk">🧩 Bloques s·p·d·f</button>
       <button data-m="est">🌡️ Estados</button>
+      <button data-m="prop" data-p="mp">🔥 Fusión</button>
+      <button data-m="prop" data-p="dens">⚖️ Densidad</button>
+      <button data-m="prop" data-p="en">🧲 Electroneg.</button>
     </div>
     <div class="legend" id="legend"></div>
     <div class="hint" id="famInfo" style="display:none"></div>
@@ -598,7 +601,8 @@ function renderAch(){
 }
 /* ================= TABLA PERIÓDICA ================= */
 let filtroCat=null, modoLocaliza=null; // modoLocaliza={intentos}
-let modoVista="fam"; // fam | blk | est
+let modoVista="fam"; // fam | blk | est | prop
+let modoProp=null;
 /* Bloques s/p/d/f y colores por modo de clasificación */
 const BLKC={s:"#fbbf24",p:"#34d399",d:"#3b82f6",f:"#ec4899"};
 const ESTC={s:"#94a3b8",l:"#38bdf8",g:"#a78bfa"};
@@ -614,6 +618,7 @@ function blockOf(el){
 function colorOf(el){
  if(modoVista==="blk")return BLKC[blockOf(el)];
  if(modoVista==="est")return ESTC[el.st];
+ if(modoVista==="prop"){const v=(EXTRA[el.z-1]||[])[PROP_I[modoProp]];return v==null?"#39445f":PROP_COL[modoProp].get(v);}
  return CATS[el.c].c;
 }
 const fmtT=v=>v==null?"—":(v>0?"+":"")+v+" °C";
@@ -738,12 +743,15 @@ const EXTRA=[
 [450,null,7.1,null,"2010","JINR y ORNL"],
 [null,null,5.0,null,"2002","JINR (Dubna)"]
 ];
-function renderLegend(){
- const lg=document.getElementById("legend");
- lg.innerHTML=CATS.map((c,i)=>`<span class="lg ${filtroCat===i?"on":""}" data-c="${i}"><span class="dot" style="background:${c.c}"></span>${c.n}</span>`).join("");
- lg.querySelectorAll(".lg").forEach(el=>{
-  el.onclick=()=>{const c=+el.dataset.c;filtroCat=(filtroCat===c?null:c);SFX.tap();renderTable();renderLegend();};
- });
+/* Coloreado por propiedad (rango azul→rojo por percentil) */
+const PROP_I={mp:0,dens:2,en:3};
+const PROP_N={mp:"Punto de fusión (°C)",dens:"Densidad (g/cm³)",en:"Electronegatividad (Pauling)"};
+const PROP_COL={};
+for(const k of Object.keys(PROP_I)){
+ const sorted=ELEMENTS.map(e=>(EXTRA[e.z-1]||[])[PROP_I[k]]).filter(v=>v!=null).sort((a,b)=>a-b);
+ const m=new Map();
+ sorted.forEach((v,i)=>m.set(v,`hsl(${Math.round(220-220*(i/Math.max(1,sorted.length-1)))},72%,52%)`));
+ PROP_COL[k]=m;
 }
 function renderTable(){buildTable("ptable");}
 function cellClick(el,d,forLoc){
@@ -850,6 +858,7 @@ async function openElement(z){
   <div class="row">
    <a class="btn ghost small" href="https://es.wikipedia.org/wiki/${encodeURIComponent(el.n)}_(química)" target="_blank" rel="noopener">📖 Leer más</a>
    <button class="btn ghost small" id="favBtn">${favs.has(el.z)?"⭐ En favoritos":"☆ Favorito"}</button>
+   <button class="btn ghost small" id="sayBtn">🔊 Escuchar</button>
    <span class="grow"></span>
    <span class="pill">${descubiertos.size}/118 descubiertos</span>
   </div>
@@ -864,6 +873,7 @@ async function openElement(z){
   document.getElementById("favBtn").innerHTML=favs.has(el.z)?"⭐ En favoritos":"☆ Favorito";
   renderTable();renderLegend();
  };
+ document.getElementById("sayBtn").onclick=()=>{SFX.tap();speak(el.n+". "+el.d);};
  const img=await getImg(el);
  const box=document.getElementById("elImg");
  if(!box||curZ!==el.z)return;
@@ -1015,6 +1025,12 @@ function buildTable(id){
 }
 function renderLegend(){
  const lg=document.getElementById("legend");
+ if(modoVista==="prop"){
+  const sorted=ELEMENTS.map(e=>(EXTRA[e.z-1]||[])[PROP_I[modoProp]]).filter(v=>v!=null).sort((a,b)=>a-b);
+  lg.innerHTML=`<span class="lg on"><span class="dot" style="background:linear-gradient(90deg,hsl(220,72%,52%),hsl(60,72%,52%),hsl(0,72%,52%))"></span>${PROP_N[modoProp]}</span><span class="pill">mín ${sorted[0]} → máx ${sorted[sorted.length-1]}</span><span class="pill">gris = sin dato</span>`;
+  const fi0=document.getElementById("famInfo");if(fi0)fi0.style.display="none";
+  return;
+ }
  if(modoVista==="blk"){
   lg.innerHTML=[["s","Bloque s — grupos 1 y 2 (+He): metales muy reactivos","#fbbf24"],
    ["p","Bloque p — grupos 13 a 18: no metales, gases nobles y metales","#34d399"],
@@ -1274,6 +1290,7 @@ function initSearch(){
 }
 /* ================= NAVEGACIÓN Y EVENTOS GLOBALES ================= */
 function vibe(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+function speak(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang="es-ES";u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 function showView(v){
  document.querySelectorAll("section.view").forEach(s=>s.classList.remove("active"));
  document.getElementById("v-"+v).classList.add("active");
@@ -1286,7 +1303,7 @@ function init(){
  renderQuizHome();renderMemHome();renderLocHome();renderWriteHome();renderSymHome();
  initSearch();updAudioBtns();
  document.querySelectorAll("#vmode button").forEach(b=>{
-  b.onclick=()=>{modoVista=b.dataset.m;filtroCat=null;SFX.tap();
+  b.onclick=()=>{modoVista=b.dataset.m;modoProp=b.dataset.p||null;filtroCat=null;SFX.tap();
    document.querySelectorAll("#vmode button").forEach(x=>x.classList.toggle("on",x===b));
    renderTable();renderLegend();};
  });
