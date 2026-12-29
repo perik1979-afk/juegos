@@ -1069,7 +1069,11 @@ function renderLegend(){
  const lg=document.getElementById("legend");
  if(modoVista==="prop"){
   const sorted=ELEMENTS.map(e=>(EXTRA[e.z-1]||[])[PROP_I[modoProp]]).filter(v=>v!=null).sort((a,b)=>a-b);
-  lg.innerHTML=`<span class="lg on"><span class="dot" style="background:linear-gradient(90deg,hsl(220,72%,52%),hsl(60,72%,52%),hsl(0,72%,52%))"></span>${PROP_N[modoProp]}</span><span class="pill">mín ${sorted[0]} → máx ${sorted[sorted.length-1]}</span><span class="pill">gris = sin dato</span>`;
+  const unit=modoProp==="mp"?" °C":(modoProp==="dens"?" g/cm³":"");
+  const qs=[0,.25,.5,.75,1].map(p=>sorted[Math.round(p*(sorted.length-1))]);
+  lg.innerHTML=`<span class="lg on" style="cursor:default">${PROP_N[modoProp]} — de menor (azul) a mayor (rojo):</span>`+
+   qs.map((v,i)=>`<span class="lg on" style="cursor:default"><span class="dot" style="background:hsl(${Math.round(220-220*i/4)},72%,52%)"></span>${v}${unit}</span>`).join("")+
+   `<span class="lg" style="cursor:default"><span class="dot" style="background:#39445f"></span>sin dato</span>`;
   const fi0=document.getElementById("famInfo");if(fi0)fi0.style.display="none";
   return;
  }
