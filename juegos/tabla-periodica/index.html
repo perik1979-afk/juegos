@@ -556,7 +556,7 @@ const SFX={
 /* música: 10 estilos generados en vivo (phonk, lofi, synthwave, trap, edm, kpop, reggaetón, drill, hyperpop, chiptune) */
 const STYLES=[
 {id:"lofi",ic:"🌙",n:"Lo-fi chill",bpm:82,wave:"triangle",bw:"sine",
- k:"1000000010000000",s:"0000100000001000",h:"0010001000100010",hv:.05,
+ k:"1000000010000010",s:"0000100000001000",h:"0010010000100100",hv:0.05,sw:0.14,
  bass:[45,0,0,0,45,0,48,0,43,0,0,0,43,0,45,0],
  lead:[69,0,72,0,67,0,0,64,0,67,0,69,0,0,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
  pad:[[57,60,64],[53,57,60]]},
@@ -582,7 +582,7 @@ const STYLES=[
  bass:[45,0,45,0,48,0,48,0,41,0,41,0,43,0,43,0],
  lead:[72,74,76,79,76,74,72,0,69,72,74,76,74,72,69,0,67,69,71,72,74,76,74,0,72,74,76,79,81,79,76,74]},
 {id:"reggaeton",ic:"🔥",n:"Reggaetón",bpm:96,wave:"triangle",bw:"sine",
- k:"1001000010010000",s:"0000100000001000",h:"1010101010101010",hv:.05,
+ k:"1000001010000010",s:"0000100000001010",h:"1010101010101010",hv:0.05,
  bass:[33,0,33,0,0,0,36,0,33,0,33,0,0,0,31,0],
  lead:[69,0,0,67,0,69,0,0,72,0,0,69,0,0,67,0,64,0,0,62,0,64,0,0,67,0,0,69,0,0,67,0]},
 {id:"drill",ic:"🥶",n:"Drill",bpm:140,wave:"square",bw:"sine",
@@ -598,29 +598,29 @@ const STYLES=[
  bass:[45,45,52,45,52,45,52,45,41,41,48,41,48,41,48,41,43,43,50,43,50,43,50,43,45,45,52,45,52,45,52,45],
  lead:[72,0,76,0,79,0,76,0,74,0,77,0,81,0,77,0,72,0,76,0,79,0,83,0,81,0,77,0,76,0,74,0]},
 {id:"despecha",ic:"💃",n:"A la Rosalía · Despechá",bpm:100,wave:"sawtooth",bw:"sine",
- k:"1001000010010000",s:"0000100000001000",h:"1010101010101010",hv:.05,
+ k:"1001001010010010",s:"0010001000100010",h:"1010101010101010",hv:0.05,
  bass:[33,0,33,0,36,0,33,0,33,0,36,0,31,0,31,0],
- lead:[69,70,72,74,72,70,69,0,72,74,75,74,72,70,69,0,65,67,69,70,69,67,65,0,72,74,75,77,75,74,72,70]},
+ lead:[69,69,0,67,0,65,0,69,72,72,0,70,0,69,0,67,69,69,0,67,0,65,0,64,72,0,70,0,69,0,0,0]},
 {id:"malamente",ic:"🌹",n:"A la Rosalía · Malamente",bpm:126,wave:"triangle",bw:"sine",
- k:"1000000000001000",s:"0000100000001000",h:"1111111111111111",hv:.04,
+ k:"1000000000001000",s:"0000100000001000",h:"1111111111111111",hv:.04,sw:0.08,
  bass:[33,0,0,0,0,0,0,0,33,0,0,0,34,0,31,0],
- lead:[69,70,72,70,69,70,72,75,72,70,69,70,72,70,69,67,65,67,69,67,65,67,69,72,69,67,65,67,69,67,65,64]},
+ lead:[69,70,72,70,69,0,70,0,72,75,72,70,69,0,67,0,65,67,69,67,65,0,67,0,69,72,75,72,69,0,67,0]},
 {id:"bebe",ic:"🍼",n:"A la Quevedo · Bebé",bpm:96,wave:"triangle",bw:"sine",
- k:"1001000010010000",s:"0000100000001000",h:"1010101010101010",hv:.045,
+ k:"1000000000100000",s:"0000100000001000",h:"0011001100110011",hv:0.045,
  bass:[36,0,36,0,33,0,33,0,31,0,31,0,33,0,33,0],
- lead:[72,74,76,79,76,74,72,70,72,74,76,77,76,74,72,0,69,70,72,74,72,70,69,67,69,70,72,74,72,70,69,0]},
+ lead:[67,69,72,0,69,0,67,0,67,69,72,0,74,0,72,0,65,67,69,0,67,0,65,0,69,72,74,76,74,72,0,0]},
 {id:"titi",ic:"🧢",n:"A la Bad Bunny · Tití",bpm:105,wave:"square",bw:"sine",
  k:"1001001010010010",s:"0000100000001010",h:"1111111111111111",hv:.05,roll:"1000100010001111",
  bass:[33,0,33,0,0,36,0,0,33,0,33,0,31,0,31,0],
- lead:[69,0,72,0,74,0,72,0,69,0,67,0,69,0,0,0,65,0,67,0,69,0,67,0,65,0,64,0,65,0,0,0]},
+ lead:[64,65,67,0,65,64,0,62,64,65,67,0,69,0,67,0,62,64,65,0,64,62,0,60,64,0,65,0,67,0,0,0]},
 {id:"provenza",ic:"🌴",n:"A la Karol G · Provenza",bpm:94,wave:"triangle",bw:"sine",
- k:"1001000010010000",s:"0000100000001000",h:"1010101010101010",hv:.045,
+ k:"1001000010010000",s:"0000100000001000",h:"0010010010010010",hv:0.045,
  bass:[38,0,38,0,41,0,38,0,36,0,36,0,33,0,33,0],
- lead:[74,76,78,81,78,76,74,0,76,78,81,83,81,78,76,0,73,74,76,78,76,74,73,0,81,78,76,74,76,78,81,0]},
+ lead:[69,71,72,74,0,72,71,0,69,71,72,74,0,76,74,0,67,69,71,72,0,71,69,0,74,72,71,69,67,0,0,0]},
 {id:"toutoti",ic:"🕺",n:"A la Rauw · Todo de ti",bpm:104,wave:"sawtooth",bw:"sine",
- k:"1001000010010000",s:"0000100000001000",h:"1010101010101010",hv:.045,
+ k:"1000100010001000",s:"0000001000000010",h:"1010101010101010",hv:0.045,
  bass:[40,0,40,0,36,0,36,0,38,0,38,0,35,0,35,0],
- lead:[76,78,80,83,80,78,76,74,76,78,80,81,80,78,76,0,73,74,76,78,76,74,73,71,73,74,76,78,76,74,73,0]}
+ lead:[72,74,76,0,74,72,0,70,69,70,72,0,74,0,72,0,70,72,74,0,76,0,74,0,72,74,76,79,76,74,0,0]}
 ];
 function mfreq(m){return 440*Math.pow(2,(m-69)/12);}
 function mKick(t){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(musGain);o.start(t);o.stop(t+.2);}
@@ -632,12 +632,12 @@ function startMusic(id){
  const st=STYLES.find(x=>x.id===id);if(!st)return;
  musStyle=id;store.set("musStyle",id);updAudioBtns();
  const t0=Date.now();
- try{const c=ac();musGain=c.createGain();musGain.gain.value=.6;musGain.connect(c.destination);}catch(e){return}
+ try{const c=ac();musGain=c.createGain();musGain.gain.value=.6;musGain.connect(c.destination);if(c.state!=="running")c.resume();}catch(e){return}
  const stepDur=60/st.bpm/4;musStep=0;
  const tick=()=>{
   if(!musGain)return;
   try{
-   const c=ac(),t=c.currentTime+.05,s16=musStep%16;
+   const c=ac(),s16=musStep%16,t=c.currentTime+.05+(s16%2?(st.sw||0)*stepDur:0);
    if(st.k[s16]==="1")mKick(t);
    if(st.s[s16]==="1")mDrum(t,.12,1800,"bandpass",.22);
    if(st.h[s16]==="1")mDrum(t,.04,7000,"highpass",st.hv||.05);
@@ -651,6 +651,7 @@ function startMusic(id){
   if(musMode==="rand"&&Date.now()-t0>110000)startMusic("rand");
  };
  tick();musTimer=setInterval(tick,stepDur*1000);
+ updAudioBtns();
 }
 function stopMusic(){if(musTimer){clearInterval(musTimer);musTimer=null;}if(musGain){try{musGain.disconnect()}catch(e){}musGain=null;}updAudioBtns();}
 function renderMus(){
@@ -1459,11 +1460,15 @@ function init(){
  const mb=document.getElementById("btnMusic");
  mb.addEventListener("pointerdown",()=>{mpress=setTimeout(()=>{mpress="open";renderMus();document.getElementById("musOv").classList.add("open");},500);});
  mb.addEventListener("pointerup",()=>{if(mpress&&mpress!=="open")clearTimeout(mpress);});
+ mb.addEventListener("pointerleave",()=>{if(mpress&&mpress!=="open")clearTimeout(mpress);});
+ mb.addEventListener("pointercancel",()=>{if(mpress&&mpress!=="open")clearTimeout(mpress);});
  mb.addEventListener("click",()=>{
   if(mpress==="open"){mpress=null;return;}
   mpress=null;SFX.tap();
-  if(musTimer){stopMusic();toast("🔇 Música parada");}
-  else{ac();startMusic(musMode);const st=STYLES.find(x=>x.id===musStyle);toast((st?st.ic+" ":"")+"Sonando: "+(st?st.n:"")+(musMode==="rand"?" · 🎲 cambia sola cada ~2 min":""));}
+  try{
+   if(musTimer){stopMusic();toast("🔇 Música parada");}
+   else{ac();startMusic(musMode);const st=STYLES.find(x=>x.id===musStyle);toast((st?st.ic+" ":"")+"Sonando: "+(st?st.n:"")+(musMode==="rand"?" · 🎲 cambia sola cada ~2 min":""));}
+  }catch(err){console.error(err);}
  });
  document.getElementById("musOv").addEventListener("click",e=>{if(e.target.id==="musOv")document.getElementById("musOv").classList.remove("open");});
  /* la música necesita un toque del usuario (política de los navegadores) */
