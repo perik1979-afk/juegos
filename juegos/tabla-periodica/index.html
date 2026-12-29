@@ -85,7 +85,7 @@ section.view.active{display:block}
 .cell .ms{font-size:6.5px;font-weight:600;opacity:.72;text-align:center;line-height:1.1}
 .cell.ghost{background:transparent;border:1px dashed var(--line);color:var(--mut);cursor:default;font-size:9px;font-weight:600;align-items:center;justify-content:center}
 @media(min-width:900px){
- .ptable{min-width:0}
+ .ptable{min-width:0;grid-template-columns:repeat(18,minmax(0,1fr))}
  .cell .sy{font-size:14px}
  .cell .nm{font-size:6.5px}
  .cell .ms{font-size:6px}
