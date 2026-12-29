@@ -220,6 +220,10 @@ h3.q{font-size:19px;margin:4px 0 14px;line-height:1.35}
 }
 .mcard .f{background:linear-gradient(135deg,#1e2a5e,#31215e);border:1px solid var(--line);font-size:26px;color:#7f8dc9}
 .mcard .b{background:var(--card2);border:1px solid var(--line);font-size:15px;padding:6px;text-align:center;transform:rotateY(180deg);line-height:1.2}
+.mcard .b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.mcard .mimg{width:100%;flex:1;min-height:44px;border-radius:8px;background:#0d1430 center/contain no-repeat}
+.mcard .mlab{font-size:13px;font-weight:700}
+.mcard .mlab.big{font-size:22px;font-weight:800}
 .mcard.matched{opacity:.45;pointer-events:none}
 .mcard.matched .b{border-color:var(--ok);color:var(--ok)}
 /* ---- logros / toasts / confeti ---- */
@@ -1043,7 +1047,7 @@ let mem=null;
 function renderMemHome(){
  const best=store.get("best_mem",null);
  document.getElementById("memHome").innerHTML=`
- <div class="hero"><h2>🃏 Juego de memoria</h2><p>Relacióniza cada elemento con su símbolo. Encuentra las 8 parejas en el menor número de jugadas posible.</p></div>
+ <div class="hero"><h2>🃏 Juego de memoria</h2><p>Relacióniza cada elemento con su símbolo. Cada carta lleva una foto real: encuentra las 8 parejas en el menor número de jugadas.</p></div>
  <div class="card">
   ${best?`<div class="row" style="margin-bottom:10px"><span class="pill">🏅 Tu récord: ${best} jugadas</span></div>`:""}
   <p style="font-size:13.5px;color:var(--mut);margin:0 0 12px">Toca una carta para girarla. Si dos cartas coinciden (nombre + símbolo), se quedan reveladas. ¡Entrena tu memoria visual con química!</p>
@@ -1063,9 +1067,15 @@ function startMem(){
  g.style.display="block";
  g.innerHTML=`
   <div class="scorebar"><span class="pill" id="memMoves">Jugadas: 0</span><span class="pill" id="memFound">Parejas: 0/8</span><span class="grow"></span><button class="btn ghost small" id="memQuit">Salir</button></div>
-  <div class="mgrid" id="mgrid">${cards.map((c,i)=>`<div class="mcard" data-i="${i}"><div class="inner"><div class="f">?</div><div class="b">${c.t}</div></div></div>`).join("")}</div>`;
+  <div class="mgrid" id="mgrid">${cards.map((c,i)=>`<div class="mcard" data-i="${i}" data-par="${c.par}"><div class="inner"><div class="f">?</div><div class="b"><div class="mimg"></div><div class="mlab${c.k==="s"?" big":""}">${c.t}</div></div></div></div>`).join("")}</div>`;
  document.getElementById("memQuit").onclick=()=>{g.style.display="none";document.getElementById("memHome").style.display="block";renderMemHome();};
  g.querySelectorAll(".mcard").forEach(el=>{el.onclick=()=>memFlip(+el.dataset.i);});
+ [...new Set(picks.map(e=>e.z))].forEach(z=>{
+  getImg(byZ(z)).then(img=>{
+   if(!img)return;
+   document.querySelectorAll(`.mcard[data-par="${z}"] .mimg`).forEach(m=>{m.style.backgroundImage=`url("${img.url}")`;});
+  });
+ });
 }
 function memFlip(i){
  if(!mem||mem.lock)return;
