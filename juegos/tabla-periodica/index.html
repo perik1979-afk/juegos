@@ -1074,7 +1074,8 @@ function renderLegend(){
   lg.innerHTML=`<span class="lg on" style="cursor:default">${PROP_N[modoProp]} — de menor (azul) a mayor (rojo):</span>`+
    qs.map((v,i)=>`<span class="lg on" style="cursor:default"><span class="dot" style="background:hsl(${Math.round(220-220*i/4)},72%,52%)"></span>${v}${unit}</span>`).join("")+
    `<span class="lg" style="cursor:default"><span class="dot" style="background:#39445f"></span>sin dato</span>`;
-  const fi0=document.getElementById("famInfo");if(fi0)fi0.style.display="none";
+  const fi0=document.getElementById("famInfo");
+  if(fi0){fi0.style.display="block";fi0.innerHTML=`<b>${PROP_N[modoProp]}:</b> azul = ${qs[0]}${unit} · tonos verdes/amarillos = valores medios (ej. ${qs[2]}${unit}) · rojo = ${qs[4]}${unit} · gris = sin dato. Cuanto más rojo, mayor el valor.`;}
   return;
  }
  if(modoVista==="blk"){
