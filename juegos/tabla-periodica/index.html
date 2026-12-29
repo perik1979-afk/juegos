@@ -1474,7 +1474,7 @@ function writeSug(q){
  const m=(write.dir===0?write.pool.filter(e=>norm(e.n).includes(nq)):write.pool.filter(e=>norm(e.s).startsWith(nq))).slice(0,5);
  box.innerHTML=m.map(e=>`<button class="opt" data-z="${e.z}" style="justify-content:center"><span style="font-size:${write.dir===0?"16":"20"}px;font-weight:${write.dir===0?"600":"800"}">${write.dir===0?e.n:e.s}</span></button>`).join("");
  box.querySelectorAll(".opt").forEach(b=>{
-  b.onclick=()=>{document.getElementById("wInput").value=byZ(+b.dataset.z).n;writeCheck();};
+  b.onclick=()=>{const e=byZ(+b.dataset.z);document.getElementById("wInput").value=write.dir===0?e.n:e.s;writeCheck();};
  });
 }
 function writeCheck(){
