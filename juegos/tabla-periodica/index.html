@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Juego interactivo y didáctico para aprender la tabla periódica: explora elementos con fotos reales, reta tu conocimiento, juega a memoria y localiza elementos.">
+<title>Elementos · La Tabla Periódica Interactiva</title>
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111834; --card:#161f3d; --card2:#1c2750;
+  --txt:#e8ecff; --mut:#8b96c9; --line:#2a3766;
+  --acc:#5eead4; --acc2:#a78bfa; --ok:#34d399; --bad:#fb7185; --gold:#fbbf24;
+  --r:16px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body,button,.cell,.mcard,.opt,.lg{touch-action:manipulation}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 70% -10%, #1b2a5e 0%, var(--bg) 55%) fixed;
+  color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100dvh;
+}
+header{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:rgba(11,16,32,.85); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+header .logo{font-size:24px}
+header h1{font-size:16px;margin:0;flex:1;letter-spacing:.3px;line-height:1.15}
+header h1 small{display:block;font-size:10.5px;color:var(--mut);font-weight:500}
+.ibtn{
+  width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--txt);font-size:18px;cursor:pointer;
+  display:grid;place-items:center;flex:none;
+}
+.ibtn:active{transform:scale(.93)}
+main{max-width:1080px;margin:0 auto;padding:14px 12px 120px}
+section.view{display:none;animation:fadein .25s ease}
+section.view.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{
+  background:linear-gradient(135deg,#182456,#2a1a4d);
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:16px;margin-bottom:14px;
+}
+.hero h2{margin:0 0 4px;font-size:19px}
+.hero p{margin:0;color:var(--mut);font-size:13px;line-height:1.5}
+.prog{margin-top:12px}
+.prog .bar{height:10px;border-radius:99px;background:#0d1430;border:1px solid var(--line);overflow:hidden}
+.prog .fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .5s}
+.prog small{display:block;margin-top:5px;color:var(--mut);font-size:11.5px}
+.hint{color:var(--mut);font-size:12.5px;margin:8px 2px 12px;line-height:1.45}
+/* ---- tabla periódica ---- */
+.tablewrap{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ptable{
+  display:grid;grid-template-columns:repeat(18,minmax(56px,1fr));
+  grid-template-rows:repeat(7,auto) 14px repeat(2,auto);
+  gap:4px;min-width:1080px;
+}
+.cell{
+  aspect-ratio:1;border-radius:7px;border:1px solid rgba(255,255,255,.14);
+  display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+  cursor:pointer;color:#0b1020;position:relative;user-select:none;
+  transition:transform .12s;
+  font-weight:700;padding:3px 2px 2px;
+}
+.cell:active{transform:scale(.9)}
+@media(hover:hover){
+ .cell:hover{transform:scale(1.16);z-index:2;box-shadow:0 4px 18px rgba(0,0,0,.5);filter:brightness(1.12)}
+ .opt:hover{border-color:var(--acc)}
+ .btn:hover{filter:brightness(1.12)}
+ .lg:hover{color:var(--txt);border-color:var(--acc)}
+ nav button:hover{color:var(--txt)}
+ .mcard:hover .f{border-color:var(--acc)}
+ .ibtn:hover{border-color:var(--acc)}
+}
+.cell .z{position:absolute;top:2px;left:4px;font-size:8px;font-weight:700;opacity:.8;line-height:1}
+.cell .sy{flex:1;display:grid;place-items:center;font-size:16px;line-height:1;padding-top:7px}
+.cell .nm{font-size:7px;font-weight:600;opacity:.9;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell .ms{font-size:6.5px;font-weight:600;opacity:.72;text-align:center;line-height:1.1}
+.cell.ghost{background:transparent;border:1px dashed var(--line);color:var(--mut);cursor:default;font-size:9px;font-weight:600;align-items:center;justify-content:center}
+@media(min-width:900px){
+ .ptable{min-width:0}
+ .cell .sy{font-size:14px}
+ .cell .nm{font-size:6.5px}
+ .cell .ms{font-size:6px}
+}
+.cell.flashok{animation:pop .5s}
+.cell.flashbad{animation:shake .45s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25);box-shadow:0 0 0 4px rgba(52,211,153,.5)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.seg{display:flex;gap:6px;margin:12px 0 2px;flex-wrap:wrap}
+.seg button{
+  flex:1;min-width:100px;border:1px solid var(--line);background:var(--card);color:var(--mut);
+  border-radius:12px;padding:9px 8px;font-size:12.5px;font-weight:700;cursor:pointer;
+}
+.seg button.on{background:linear-gradient(135deg,#14b8a6,#6366f1);color:#fff;border-color:transparent}
+.lg{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);
+  background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 9px;cursor:pointer;
+}
+.lg .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.lg.on{color:var(--txt);border-color:var(--acc)}
+/* ---- navegación inferior ---- */
+nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  display:flex;gap:4px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(11,16,32,.92);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+}
+nav button{
+  flex:1;border:1px solid transparent;background:transparent;color:var(--mut);
+  border-radius:12px;padding:7px 1px 6px;font-size:9.5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;
+}
+nav button .ic{font-size:19px}
+nav button.on{color:var(--txt);background:var(--card2);border-color:var(--line)}
+/* ---- tarjetas y botones ---- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,#14b8a6,#6366f1);
+  color:#fff;border:none;border-radius:14px;padding:13px 22px;
+  font-size:15px;font-weight:700;cursor:pointer;
+}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--txt)}
+.btn.small{padding:9px 14px;font-size:13px;border-radius:11px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px;margin-bottom:12px;
+}
+.opts{display:grid;gap:9px}
+.opt{
+  background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  border-radius:13px;padding:13px 14px;font-size:15px;cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:10px;
+}
+.opt:active{transform:scale(.98)}
+.opt .k{width:26px;height:26px;border-radius:8px;background:#0d1430;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--mut);flex:none}
+.opt.ok{border-color:var(--ok);background:rgba(52,211,153,.14)}
+.opt.bad{border-color:var(--bad);background:rgba(251,113,133,.13)}
+.opt[disabled]{cursor:default;opacity:.92}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;border-radius:99px;
+  padding:4px 10px;font-size:11.5px;font-weight:700;border:1px solid var(--line);
+  background:var(--card);color:var(--mut);
+}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.center{text-align:center}
+h3.q{font-size:19px;margin:4px 0 14px;line-height:1.35}
+.big{font-size:34px;font-weight:800;letter-spacing:1px}
+/* ---- modal elemento ---- */
+.overlay{
+  position:fixed;inset:0;z-index:60;background:rgba(5,8,20,.72);backdrop-filter:blur(4px);
+  display:none;align-items:flex-end;justify-content:center;
+}
+.overlay.open{display:flex}
+.sheet{
+  background:var(--bg2);border:1px solid var(--line);border-radius:22px 22px 0 0;
+  width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;
+  padding:6px 16px calc(20px + env(safe-area-inset-bottom));
+  animation:slideup .28s ease;
+}
+@keyframes slideup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:700px){
+  .overlay.open{align-items:center}
+  .sheet{border-radius:22px;max-height:88dvh}
+}
+.grab{width:44px;height:4px;border-radius:99px;background:var(--line);margin:8px auto 10px}
+.elhead{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.elsym{
+  width:74px;height:74px;border-radius:16px;display:grid;place-items:center;
+  font-size:29px;font-weight:800;color:#0b1020;flex:none;
+}
+.elhead .nm{font-size:22px;font-weight:800;line-height:1.1}
+.elhead .sub{color:var(--mut);font-size:12.5px;margin-top:3px}
+.elimg{
+  width:100%;height:210px;border-radius:14px;border:1px solid var(--line);
+  background:#0d1430 center/contain no-repeat;margin-bottom:6px;position:relative;overflow:hidden;
+}
+.elimg .skel{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);animation:shim 1.2s infinite}
+@keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.elimg .cap{
+  position:absolute;left:0;right:0;bottom:0;padding:6px 10px;font-size:10.5px;color:#cdd6ff;
+  background:linear-gradient(transparent,rgba(5,8,20,.85));
+}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.dbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.dbox b{display:block;font-size:10.5px;color:var(--mut);font-weight:600;margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px}
+.dbox span{font-size:14px;font-weight:700}
+.desc{font-size:14.5px;line-height:1.55;margin:10px 0}
+.fact{
+  background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);
+  border-radius:13px;padding:11px 13px;font-size:13.5px;line-height:1.5;margin:10px 0;
+}
+.fact b{color:var(--gold)}
+.cfg{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#0d1430;border:1px solid var(--line);border-radius:11px;padding:9px 12px;letter-spacing:.5px}
+.cfg sup{font-size:10px}
+.navrow{display:flex;gap:9px;margin-top:12px}
+.xclose{
+  position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;
+  background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:16px;cursor:pointer;
+}
+/* ---- memoria ---- */
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:0 auto}
+.mcard{aspect-ratio:.82;perspective:600px;cursor:pointer}
+.mcard .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s}
+.mcard.flip .inner{transform:rotateY(180deg)}
+.mcard .f,.mcard .b{
+  position:absolute;inset:0;border-radius:13px;display:grid;place-items:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;font-weight:800;
+}
+.mcard .f{background:linear-gradient(135deg,#1e2a5e,#31215e);border:1px solid var(--line);font-size:26px;color:#7f8dc9}
+.mcard .b{background:var(--card2);border:1px solid var(--line);font-size:15px;padding:6px;text-align:center;transform:rotateY(180deg);line-height:1.2}
+.mcard.matched{opacity:.45;pointer-events:none}
+.mcard.matched .b{border-color:var(--ok);color:var(--ok)}
+/* ---- logros / toasts / confeti ---- */
+.ach{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ach:last-child{border-bottom:none}
+.ach .ic{font-size:26px;width:44px;height:44px;border-radius:12px;background:#0d1430;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.ach.lock .ic{filter:grayscale(1);opacity:.5}
+.ach b{font-size:14px}
+.ach small{display:block;color:var(--mut);font-size:11.5px;margin-top:2px}
+#toasts{position:fixed;top:calc(64px + env(safe-area-inset-top));left:0;right:0;z-index:80;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{
+  background:var(--card2);border:1px solid var(--acc);border-radius:14px;
+  padding:10px 16px;font-size:13.5px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.4);
+  animation:tin .3s ease, tout .4s ease 2.6s forwards;max-width:92vw;text-align:center;
+}
+@keyframes tin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(-10px)}}
+.confetti{position:fixed;top:-12px;z-index:90;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(720deg);opacity:.6}}
+.scorebar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+footer{color:#5a6699;font-size:11px;text-align:center;margin-top:26px;line-height:1.6}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚛️</div>
+  <h1>Elementos<small>La tabla periódica, jugable</small></h1>
+  <button class="ibtn" id="btnMusic" title="Música">🎵</button>
+  <button class="ibtn" id="btnSound" title="Sonido">🔊</button>
+  <button class="ibtn" id="btnHelp" title="Ayuda">❓</button>
+  <button class="ibtn" id="btnAch" title="Logros">🏆</button>
+</header>
+<main>
+  <section class="view active" id="v-explore">
+    <div class="hero">
+      <h2>🔍 Explora la tabla periódica</h2>
+      <p>Toca cualquier elemento para ver su foto real, sus propiedades y datos curiosos. Completa tu colección descubriendo los 118 elementos.</p>
+      <div class="prog"><div class="bar"><div class="fill" id="collFill" style="width:0%"></div></div><small id="collTxt">0 de 118 elementos descubiertos</small></div>
+    </div>
+    <div class="hint">💡 Cada celda muestra: número atómico (arriba a la izquierda), símbolo, nombre y masa atómica. Cambia la clasificación por colores, filtra por familia o busca un elemento. Si la tabla no cabe, deslízala hacia los lados.</div>
+    <div class="seg" id="vmode">
+      <button data-m="fam" class="on">🎨 Familias</button>
+      <button data-m="blk">🧩 Bloques s·p·d·f</button>
+      <button data-m="est">🌡️ Estados</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="hint" id="famInfo" style="display:none"></div>
+    <div class="tablewrap"><div class="ptable" id="ptable"></div></div>
+    <footer>Hecho con ❤️ para aprender química · Las fotos se descargan de Wikipedia (necesita internet).<br>Consejo: en el móvil puedes "Añadir a pantalla de inicio" para jugar como una app.</footer>
+  </section>
+  <section class="view" id="v-quiz"><div id="quizHome"></div><div id="quizGame" style="display:none"></div></section>
+  <section class="view" id="v-mem"><div id="memHome"></div><div id="memGame" style="display:none"></div></section>
+  <section class="view" id="v-loc"><div id="locHome"></div><div id="locGame" style="display:none"></div></section>
+  <section class="view" id="v-write"><div id="writeHome"></div><div id="writeGame" style="display:none"></div></section>
+  <section class="view" id="v-sym"><div id="symHome"></div><div id="symGame" style="display:none"></div></section>
+</main>
+<nav id="nav">
+  <button data-v="explore" class="on"><span class="ic">🔍</span>Explora</button>
+  <button data-v="quiz"><span class="ic">🧠</span>Retos</button>
+  <button data-v="mem"><span class="ic">🃏</span>Memoria</button>
+  <button data-v="loc"><span class="ic">🎯</span>Localízalo</button>
+  <button data-v="write"><span class="ic">✍️</span>Escribe</button>
+  <button data-v="sym"><span class="ic">🔤</span>Símbolos</button>
+</nav>
+<div class="overlay" id="elOv"><div class="sheet" id="elSheet"></div></div>
+<div class="overlay" id="achOv"><div class="sheet" id="achSheet"></div></div>
+<div class="overlay" id="helpOv"><div class="sheet" id="helpSheet"></div></div>
+<div id="toasts"></div>
+<script>"use strict";
+/* ================= DATOS: [Z, símbolo, nombre, nombre-inglés, masa, categoría, estado, descripción, dato curioso] =================
+   Categorías: 0 no metal · 1 gas noble · 2 metal alcalino · 3 alcalinotéreo · 4 transición · 5 postransición · 6 semimetal · 7 lantánido · 8 actínido · 9 desconocido */
+const RAW=[
+[1,"H","Hidrógeno","Hydrogen",1.008,0,"g","El elemento más abundante del universo y el primero de la tabla. Dos átomos de hidrógeno y uno de oxígeno forman el agua (H₂O).","Es el combustible de las estrellas: en el Sol se fusiona millones de veces por segundo y nos da luz y calor."],
+[2,"He","Helio","Helium",4.003,1,"g","Gas ultraligero e inerte: no arde, pero tampoco explota como el hidrógeno. Se usa en globos y para enfriar imanes.","Se descubrió primero en el Sol (en 1868) y décadas después en la Tierra: viene de 'helios', el dios griego del Sol."],
+[3,"Li","Litio","Lithium",6.94,2,"s","Metal blando, muy ligero y extremadamente reactivo: el rey de las baterías recargables.","Tu móvil, el portátil y los coches eléctricos llevan baterías de litio: por eso son ligeros y se recargan."],
+[4,"Be","Berilio","Beryllium",9.012,3,"s","Metal muy ligero, duro y transparente a los rayos X. Se usa en aleaciones para aviones y satélites.","Las 'ventanas' de los telescopios espaciales son de berilio: deja pasar los rayos X que vienen del universo."],
+[5,"B","Boro","Boron",10.81,6,"s","Semimetal que se usa en vidres resistentes al calor, jabones y fibras de vidrio.","El vidrio Pyrex lleva boro: por eso las fuentes no se rompen al echarles agua hirviendo."],
+[6,"C","Carbono","Carbon",12.011,0,"s","El ladrillo de la vida: forma millones de compuestos, desde el ADN hasta el diamante.","Un diamante y la mina de un lápiz son el mismo elemento — carbono — solo cambia su estructura."],
+[7,"N","Nitrógeno","Nitrogen",14.007,0,"g","Forma el 78 % del aire que respiramos. También está en el ADN y en las proteínas.","El nitrógeno líquido está a −196 °C: congelaría todo… hasta una pelota de goma, que se vuelve quebradiza como un cristal."],
+[8,"O","Oxígeno","Oxygen",15.999,0,"g","Esencial para respirar y para que arda el fuego. Forma el 21 % del aire.","Casi la mitad de la corteza terrestre es oxígeno: forma minerales como el cuarzo (SiO₂)."],
+[9,"F","Flúor","Fluorine",18.998,0,"g","El elemento más 'ansioso' de la tabla: atrae electrones como un imán. Está en el dentífrico.","Los fluoruros del dentífrico endurecen el esmalte de los dientes y previenen las caries."],
+[10,"Ne","Neón","Neon",20.180,1,"g","Gas noble que brilla en naranja-rojizo cuando pasa corriente por él. Casi no reacciona con nada.","Los carteles de 'neón' en realidad suelen ser otros gases: el neón puro da ese naranja-rojo tan intenso."],
+[11,"Na","Sodio","Sodium",22.990,2,"s","Metal blando que reacciona violentamente con el agua. Con el cloro forma la sal de mesa.","Un metal explosivo (sodio) + un gas tóxico (cloro) = la sal que pones en las patatas fritas."],
+[12,"Mg","Magnesio","Magnesium",24.305,3,"s","Arde con una luz blanca cegadora. Es el corazón de la clorofila: por eso las plantas son verdes.","Sin magnesio no habría fotosíntesis: todos los vegetales del supermercado deben su color a este elemento."],
+[13,"Al","Aluminio","Aluminium",26.982,5,"s","El metal más abundante de la corteza terrestre. Ligero, resistente y 100 % reciclable.","Reciclar una lata de aluminio ahorra un 95 % de energía frente a fabricar una nueva."],
+[14,"Si","Silicio","Silicon",28.085,6,"s","Semimetal clave de la era electrónica. De la arena (sílice) se fabrican vidrios y chips.","El chip de tu móvil es una ciudad microscópica de silicio con miles de millones de transistores."],
+[15,"P","Fósforo","Phosphorus",30.974,0,"s","Arde con facilidad y brilla en la oscuridad. Está en el ADN, los huesos y las cerillas.","La cabeza de una cerilla lleva compuestos de fósforo: al frotar, la fricción la enciende."],
+[16,"S","Azufre","Sulfur",32.060,0,"s","Sólido amarillo. Combinado con hidrógeno huele a huevo podrido. Se usa en pólvora y fertilizantes.","Los volcanes todavía sueltan azufre: por eso cerca de uno el aire huele a 'azufre'."],
+[17,"Cl","Cloro","Chlorine",35.45,0,"g","Gas amarillo-verdoso y asfixiante que desinfecta. Limpia piscinas y el agua potable.","El cloro mata bacterias: por eso las piscinas llevan cloro y muchas casas depuradoras lo usan para el agua."],
+[18,"Ar","Argón","Argon",39.948,1,"g","El gas noble más abundante del aire (casi el 1 %). Se usa para proteger soldaduras y en bombillas.","Las ventanas de doble cristal llevan argón en el hueco: aísla del calor y del frío."],
+[19,"K","Potasio","Potassium",39.098,2,"s","Metal blando que arde con llama violeta. Está en los plátanos y en las neuronas.","Los plátanos son ricos en potasio-40, ligeramente radiactivo: emiten rayos cósmicos… en cantidades ridículas."],
+[20,"Ca","Calcio","Calcium",40.078,3,"s","El metal de los huesos y los dientes. También forma la tiza y las conchas.","Tu esqueleto guarda casi un kilo de calcio. Las perlas son carbonato de calcio: el mismo material que tus huesos."],
+[21,"Sc","Escandio","Scandium",44.956,4,"s","Metal ligero para aleaciones de bicis y raquetas de tenis de alta gama.","Las aleaciones aluminio-escandio se usan en cuadros de bici y en cohetes: ligeras y durísimas."],
+[22,"Ti","Titanio","Titanium",47.867,4,"s","Fuerte como el acero pero un 45 % más ligero, y el cuerpo no lo rechaza: ideal para prótesis y aviones.","El titanio es biocompatible: el hueso 'crece' pegado a un implante de titanio sin irritarse."],
+[23,"V","Vanadio","Vanadium",50.942,4,"s","Endurece y da elasticidad al acero. Se usa en herramientas y muelles.","El acero con vanadio soporta mejor los golpes: se usa en herramientas de béisbol y en ejes de esqui."],
+[24,"Cr","Cromo","Chromium",51.996,4,"s","Da el brillo del acero inoxidable y el color rojo de los rubíes.","Un rubí es rojo por el cromo; la esmeralda verde, por trazas de vanadio. ¡El mismo cristal, colores distintos!"],
+[25,"Mn","Manganeso","Manganese",54.938,4,"s","Imprescindible para el acero resistente al desgaste. También está en algunas pilas.","Los raíles y puentes usan acero al manganeso: aguanta años de fricción sin desmontarse."],
+[26,"Fe","Hierro","Iron",55.845,4,"s","Forma el núcleo de la Tierra y transporta el oxígeno en tu sangre.","La hemoglobina lleva átomos de hierro para cargar oxígeno: literalmente tienes hierro en la sangre."],
+[27,"Co","Cobalto","Cobalt",58.933,4,"s","Da el azul intenso y se usa en imanes potentes y en baterías.","El azul de cobalto tiñe cerámicas desde hace 2000 años; hoy sus baterías llevan cobalto."],
+[28,"Ni","Níquel","Nickel",58.693,4,"s","Resiste la corrosión: se usa en aceros inoxidables y en monedas.","Muchas monedas llevan níquel por su brillo y dureza: las de 1 y 2 euros son una aleación con níquel."],
+[29,"Cu","Cobre","Copper",63.546,4,"s","El gran conductor: casi toda la electricidad pasa por cobre. Fue el primer metal que la humanidad supo trabajar.","La Estatua de la Libertad era cobre brillante; con los años se cubrió de una pátina verde (óxido de cobre)."],
+[30,"Zn","Zinc","Zinc",65.38,4,"s","Protege el acero del óxido (galvanizado). Está en protectores solares y suplementos.","Las vallas metálicas están galvanizadas: una capa de zinc las protege de oxidarse durante décadas."],
+[31,"Ga","Galio","Gallium",69.723,5,"s","Metal que se derrite en la mano (funde a 29,8 °C). Se usa en LEDs y chips avanzados.","Si dejas una cuchara de galio en el té caliente… se derrite. Al enfriarse, vuelve a ser metal."],
+[32,"Ge","Germanio","Germanium",72.630,6,"s","Semimetal del primer transistor (1947). Hoy se usa en fibra óptica y lentes infrarrojas.","La primera historia clínica? no — el primer transistor de la historia era de germanio: antes del silicio."],
+[33,"As","Arsénico","Arsenic",74.922,6,"s","Semimetal famoso por su toxicidad, muy útil en semiconductores (GaAs).","Se debate si el arsénico mató a Napoleón: en su pelo se han hallado cantidades altísimas del elemento."],
+[34,"Se","Selenio","Selenium",78.971,0,"s","Semiconductor usado en fotocopiadoras y paneles solares. También es un oligoelemento esencial.","Su nombre viene de Selene, la diosa griega de la Luna: se descubrió justo detrás del telurio (Tierra)."],
+[35,"Br","Bromo","Bromine",79.904,0,"l","Uno de los dos únicos elementos líquidos a temperatura ambiente. Rojizo oscuro y con olor fuerte.","Durante décadas se usó en calmantes: los 'bromuros' se creían tranquilizantes (¡spoiler: en realidad apenas funcionaban!)."],
+[36,"Kr","Kriptón","Krypton",83.798,1,"g","Gas noble usado en flashes fotográficos, láseres y ventanas de alto aislamiento.","Entre 1960 y 1983 el 'metro' se definió con la longitud de onda de la luz de un kriptón: ¡medía con átomos!"],
+[37,"Rb","Rubidio","Rubidium",85.468,2,"s","Metal que se derrite a 39 °C: con tenerlo en la mano ya fluye.","Hay relojes atómicos de rubidio: miden el tiempo con las vibraciones de sus átomos."],
+[38,"Sr","Estroncio","Strontium",87.62,3,"s","Da el color rojo de los fuegos artificiales.","Los fuegos artificiales son química pura: estroncio → rojo, bario → verde, cobre → azul."],
+[39,"Y","Itrio","Yttrium",88.906,4,"s","Se usa en superconductores, en láseres que cortan acero y en LED rojos.","Los láseres YAG (itrio-aluminio-granate) perforan el acero: se usan hasta en cirugía."],
+[40,"Zr","Circonio","Zirconium",91.224,4,"s","Resiste la corrosión mejor que muchos aceros: se usa en reactores nucleares y en joyería.","La circonita cúbica de las joyerías es circonio oxidado: brilla como un diamante por una fracción del precio."],
+[41,"Nb","Niobio","Niobium",92.906,4,"s","Se usa en imanes superconductores (resonancia magnética) y en aceros de herramientas.","Los imanes de los trenes maglev y de los MRI usan niobio: condu electricadad sin resistencia a −269 °C."],
+[42,"Mo","Molibdeno","Molybdenum",95.95,4,"s","Soporta temperaturas altísimas: se usa en 'acero rápido' para brocas y en tubos de laboratorio.","Las brocas de acero rápido llevan molibdeno: barren el acero sin perder el filo ni aunque se calienten."],
+[43,"Tc","Tecnecio","Technetium",98,4,"s","El primer elemento fabricado por el ser humano (1937). Todos sus isótopos son radiactivos.","El tecnecio-99m se usa en más de 10 millones de exploraciones médicas al año: permite ver huesos y órganos."],
+[44,"Ru","Rutenio","Ruthenium",101.07,4,"s","Metal duro que endurece aleaciones de platino y se usa en electrónica de alta frecuencia.","El rutenio se añade al platino de los anillos de firma: arañiza muchísimo menos."],
+[45,"Rh","Rodio","Rhodium",102.91,4,"s","Metal blanco brillante y carísimo: clave en los convertidores catalíticos de los coches.","El rodio a veces vale más que el oro: sin él, los coches no cumplirían las normas de emisiones."],
+[46,"Pd","Paladio","Palladium",106.42,4,"s","Absorbe como una esponja volúmenes enormes de hidrógeno: clave en celdas de combustible.","Un litro de paladio puede absorber ~900 litros de hidrógeno: una esponja de gas."],
+[47,"Ag","Plata","Silver",107.87,4,"s","El mejor conductor de electricidad y de luz que existe. Joyería, espejos, contactos y placas solares.","Los contactos de los interruptores y de los paneles solares llevan plata: conduce mejor que ningún otro metal."],
+[48,"Cd","Cadmio","Cadmium",112.41,4,"s","Se usó en baterías recargables antiguas y en pigmentos amarillos y rojos.","Los pintores lo llamaron 'amarillo de cadmio'; hoy se vigila su toxicidad en juguetes y pinturas."],
+[49,"In","Indio","Indium",114.82,5,"s","Metal blando que hace posibles las pantallas táctiles (óxido de indio y estaño, ITO).","Tu pantalla táctil lleva indio: sin él, el cristal no detectaría los dedos porque no conduciría electricidad."],
+[50,"Sn","Estaño","Tin",118.71,5,"s","Se usa para soldar (soldaduras sin plomo) y desde la Antigüedad para hacer bronce con el cobre.","La Edad de Bronce: cobre + estaño = bronce, el primer 'acero' de la humanidad."],
+[51,"Sb","Antimonio","Antimony",121.76,6,"s","Semimetal usado en retardantes de llama y en el kohl de la antigua Egipto.","Las egipcias se pintaban los ojos con antimonio: además de bonito, protegía del sol del desierto."],
+[52,"Te","Telurio","Tellurium",127.60,6,"s","Semimetal usado en paneles solares delgados y en CDs regrabables.","Algunos meteoritos traen telurio: es de los elementos más raros de todo el planeta Tierra."],
+[53,"I","Yodo","Iodine",126.90,0,"s","Necesario para la tiroides. Desinfecta (tintura de yodo) y se sublima: pasa de sólido a vapor morado.","El yodo se sublima: al calentararlo pasa de sólido a gas morado sin pasar por líquido. Un truco clásico de laboratorio."],
+[54,"Xe","Xenón","Xenon",131.29,1,"g","Gas noble para focos de cine, láseres y motores iónicos de naves espaciales.","Las sondas espaciales usan propulsión iónica de xenón: empujan con 'viento' de iones durante años sin dejar de acelerar."],
+[55,"Cs","Cesio","Caesium",132.912,2,"s","Define el segundo: los relojes atómicos de cesio son el patrón del tiempo mundial.","El segundo se define como 9 192 631 770 vibraciones del átomo de cesio-133. ¡Tu reloj del móvil se ajusta a este elemento!"],
+[56,"Ba","Bario","Barium",137.33,3,"s","Se usa en 'batidos de rayos X': se bebe para que los órganos se vean en las radiografías.","El bario es tóxico, pero el sulfato de bario disuelve tan poco que puede beberse: así funcionan las radiografías."],
+[57,"La","Lantano","Lanthanum",138.91,7,"s","Su nombre significa 'tierra que se esconde': tardaron 26 años en encontrarlo. Se usa en objetivos de cámaras.","Los vidrios de las cámaras profesionales llevan lantano: indexes más finos y mejor calidad óptica."],
+[58,"Ce","Cerio","Cerium",140.12,7,"s","La 'tierra rara' más abundante: se usa en mecheros de gas y en el pulido del vidrio.","El mechero de gas: una aleación de cerio y ferro produce chispas al rozar contra la piedra."],
+[59,"Pr","Praseodimia","Praseodymium",140.91,7,"s","Colorea vidrios de mascarillas de soldador y da un verde intenso a algunos vidrios.","Los soldadores usan gafas de 'didimio' (praseodimia + neodimia): filtran el deslumbramiento del metal fundido."],
+[60,"Nd","Neodimio","Neodymium",144.24,7,"s","El rey de los imanes: los imanes de neodimio son los más potentes que existen.","Los auriculares, los altavoces y los motores eléctricos llevan neodimio: sin él no habría auriculares potentes."],
+[61,"Pm","Prometio","Promethium",145,7,"s","Radiactivo y rarísimo en la naturaleza: se usó en pinturas luminosas y baterías nucleares.","Las agujas de antiguos aviones brillaban en la oscuridad con prometio: radiactividad controlada para ver la hora de noche."],
+[62,"Sm","Samario","Samarium",150.36,7,"s","Imanes que no pierden fuerza con el calor (SmCo): se usan en la industria aeroespacial.","Los imanes de samario trabajan en caliente donde los de neodimio fallarían: por eso se usan en turbinas."],
+[63,"Eu","Europio","Europium",151.96,7,"s","Da el rojo de los billetes de euro y activa los fósforos rojos de las pantallas.","Con una linterna UV los billetes de euro brillan en rojo y verde: son europio y terbio."],
+[64,"Gd","Gadolinio","Gadolinium",157.25,7,"s","Se inyecta como medio de contraste en resonancias magnéticas.","El gadolinio es fuertemente paramagnético: por eso realza las imágenes en la resonancia magnética."],
+[65,"Tb","Terbio","Terbium",158.93,7,"s","Da el verde de los fósforos y se usa en barras de control nuclear.","Las pantallas antiguas usaban terbio para los puntos verdes: colores más puros y brillantes."],
+[66,"Dy","Disprosio","Dysprosium",162.50,7,"s","Mantiene los imanes trabajando en caliente: motores de coches eléctricos y aerogeneradores.","El motor del coche eléctrico lleva disprosio: sin él, los imanes perderían fuerza al calentarse."],
+[67,"Ho","Holmio","Holmium",164.93,7,"s","El elemento con el momento magnético más fuerte: se usa en láseres de cirugía.","Los láseres de holmio se usan hasta para operar: cortan tejido con precisión de milímetros."],
+[68,"Er","Erbio","Erbium",167.26,7,"s","Amplifica la luz en la fibra óptica: sin erbio, Internet no llegaría por el fondo del océano.","Los cables submarinos llevan 'amplificadores de erbio': la luz viaja miles de kilómetros sin perder fuerza."],
+[69,"Tm","Tulio","Thulium",168.93,7,"s","Se usa en fuentes de rayos X portátiles y en láseres quirúrgicos.","Las fuentes de rayos X de tulio son del tamaño de una lata: los médicos las llevan a quirófanos de campaña."],
+[70,"Yb","Iterbio","Ytterbium",173.05,7,"s","Relojes atómicos ultraprecisos: no perderían ni un segundo en miles de millones de años.","Los relojes de iterbio son tan precisos que, si los dejaras correr, se equivocarían menos que uno al día cada eones."],
+[71,"Lu","Lutecio","Lutetium",174.97,7,"s","Se usa en exploraciones médicas (TAC/PET) y en catalizadores de refinería.","El PET escáner detecta destellos de lutecio: permite ver tumores en una fase muy temprana."],
+[72,"Hf","Hafnio","Hafnium",178.49,4,"s","Absorbe neutrones sin volverse radiactivo: controla los reactores nucleares.","Las barras de control de un reactor son de hafnio: 'absorben' neutrones como un regulador del fuego."],
+[73,"Ta","Tantalio","Tantalum",180.95,4,"s","Resiste la corrosión y permite condensadores diminutos: todos los móviles llevan tantalio.","Cada smartphone lleva condensadores de tantalio: por eso pueden ser planos y ligeros."],
+[74,"W","Wolframio","Tungsten",183.84,4,"s","El metal con el punto de fusión más alto: 3422 °C. Filamentos de bombillas y brocas de corte.","Las bombillas antiguas llevaban filamentos de wolframio: aguantaba un blanco calor sin derretirse."],
+[75,"Re","Renio","Rhenium",186.21,4,"s","El último elemento estable descubierto (1925). Se usa en superaleaciones de turbinas de avión.","Las turbinas de los motores de reacción llevan renio: aguantan más de 1600 °C sin deformarse."],
+[76,"Os","Osmio","Osmium",190.23,4,"s","El elemento más denso de todos: 22,6 g/cm³, casi el doble que el plomo.","Una bola de osmio del tamaño de una pelota de tenis pesaría más de 3 kilos: ¡la doblarías con las manos!"],
+[77,"Ir","Iridio","Iridium",192.22,4,"s","Su huella en una capa global de arcilla prueba el asteroide que extinguió a los dinosaurios.","Hace 66 millones de años cayó un asteroide rico en iridio: esa capa delgada en las rocas es su firma."],
+[78,"Pt","Platino","Platinum",195.08,4,"s","Metal noble y catalizador: los convertidores catalíticos limpian con él los gases de escape.","El platino no se mancha con el tiempo ni con el sudor: por eso las joyas de platino envejecen perfectas."],
+[79,"Au","Oro","Gold",196.97,4,"s","El metal noble por excelencia: no se oxida, brilla y conduce. Joyería y contactos de la electrónica.","Un gramo de oro se puede estirar en un hilo de 3 km o laminar hasta cubrir 1 m²: es extremadamente maleable."],
+[80,"Hg","Mercurio","Mercury",200.59,4,"l","El único metal líquido a temperatura ambiente. Tóxico: hay que manipularlo con cuidado.","Los termómetros antiguos llevaban mercurio líquido; al romperse liberan vapores tóxicos, por eso poco a poco se sustituye."],
+[81,"Tl","Talio","Thallium",204.38,5,"s","Muy tóxico: fue usado como veneno y como matarratas a finales del siglo XIX.","Su nombre viene del griego 'thallos' (brote verde): tiñe las llamas de un verde espectac­ular."],
+[82,"Pb","Plomo","Lead",207.2,5,"s","Denso, blando y tóxico: se usó en tuberías, pinturas y en la gasolina de antes.","'Plumbum' en latín → plomo, plomería… y el símbolo Pb. Los romanos ya traían agua por tuberías de plomo."],
+[83,"Bi","Bismuto","Bismuth",208.98,5,"s","Forma cristales escalonados iridiscentes: el metal más 'bonito', casi tan denso como el plomo.","El bismuto cristaliza en escaleras de 90° con colores del arcoíris: las fotos más famosas de la mineralogía."],
+[84,"Po","Polonio","Polonium",209,5,"s","Radiactivo y brillante: se descubrió en 1898 y Marie Curie lo nombró así por Polonia.","Curie nombró el polonio por su país Polonia, entonces borrado del mapa Europa: un elemento con patria."],
+[85,"At","Astatio","Astatine",210,0,"s","El elemento natural más raro: se calcula que en toda la corteza terrestre nunca hay más de ~30 gramos.","El astatio solo se ha creado átomo a átomo: es el ingrediente más escaso de la Tierra."],
+[86,"Rn","Radón","Radon",222,1,"g","Gas radiactivo que brota del suelo: se acumula en sótanos y cuevas.","En casas construidas sobre granito el radón puede acumularse tanto que conviene ventilar a menudo."],
+[87,"Fr","Francio","Francium",223,2,"s","El metal natural más inestable: cada átomo desaparece en menos de 22 minutos.","Se calcula que en todo el planeta apenas hay ~30 gramos de francio: se desintegra rapidísimo."],
+[88,"Ra","Radio","Radium",226,3,"s","Brillaba en la oscuridad: se pintaban esferas de relojes y se llamaba 'milagro de la luz'.","A principios del siglo XX se pintaban esferas de relojes con radio: las trabajadoras brillaban… y se enfermaron de radiación."],
+[89,"Ac","Actinio","Actinium",227,8,"s","Brilla en un azul pálido en la oscuridad porque es intensamente radiactivo.","Su nombre viene del griego 'aktis' (rayo): todos los actínidos llevan su huella radioactiva."],
+[90,"Th","Torio","Thorium",232.04,8,"s","Radiactivo y natural: candidato a combustible nuclear del futuro (reactores de torio).","Las antiguas lámparas de gas llevaban mantas de torio: brillaban con una luz blanca preciosa al calor."],
+[91,"Pa","Protactinio","Protactinium",231.04,8,"s","Súper raro y radiactivo: se estima que hay solo unos pocos gramos en toda la corteza.","El protactinio se obtiene del uranio viejo: cuantos más años tiene una roca, más protactinio contiene."],
+[92,"U","Uranio","Uranium",238.03,8,"s","El combustible de las centrales nucleares: es el elemento natural más pesado abundante.","1 kg de uranio-235 puede liberar tanta energía como ~2700 toneladas de carbón: la energía cabe en un puñado."],
+[93,"Np","Neptunio","Neptunium",237,8,"s","El primer elemento transuránico: se nombró como el planeta Neptuno, después de Urano.","Uranio → Urano, neptunio → Neptuno: la astronomía también dejó huella en la tabla periódica."],
+[94,"Pu","Plutonio","Plutonium",244,8,"s","Radiactivo y caliente: da energía a las sondas Voyager que ya volaron del sistema solar.","Las Voyager 1 y 2 llevan baterías de plutonio: funcionan desde hace décadas en el espacio interestelar."],
+[95,"Am","Americio","Americium",243,8,"s","Se usa en los detectores de humo de casi todas las casas.","El detector de humo de tu casa tiene una pastilla de americio: sus partículas ionizan el aire y 'avisan' cuando entra el humo."],
+[96,"Cm","Curio","Curium",247,8,"s","Nombrado en honor a Marie y Pierre Curie, pioneros de la radioactividad.","El curio brilla violeta en la oscuridad por su propia radiación: se dice que 'se calienta al desintegrarse'."],
+[97,"Bk","Berkelio","Berkelium",247,8,"s","Se nombró por Berkeley (California), cuna de los aceleradores de partículas.","Los elementos del 97 al 103 se 'fabricaron' en Berkeley: la tabla periódica se completó con física de aceleradores."],
+[98,"Cf","Californio","Californium",251,8,"s","Fuente potente de neutrones: se usa para arrancar reactores y para buscar agua y petróleo bajo tierra.","Con neutrones de californio se 'iluminan' rocas a kilómetros de profundidad: así se busca agua y crudo."],
+[99,"Es","Einstenio","Einsteinium",252,8,"s","Descubierto entre los restos de la primera bomba de hidrógeno ('Ivy Mike', 1952).","Se encontró en el escombro de la primera bomba termonuclear: un elemento nacido del hongo atómico."],
+[100,"Fm","Fermio","Fermium",257,8,"s","Solo se ha producido en cantidades diminutas: no existe en la naturaleza.","Se nombró en honor a Enrico Fermi, el padre del primer reactor nuclear (Chicago, 1942)."],
+[101,"Md","Mendelevio","Mendelevium",258,8,"s","Nombrado en honor a Mendeléiev, el creador de la tabla periódica.","Mendeléiev murió en 1907 sin saber que su nombre ya iba a inmortalizarse en un elemento: hoy es el más emblemático."],
+[102,"No","Nobelio","Nobelium",259,8,"s","Nombrado en honor a Alfred Nobel, el creador de la dinamita y de los premios.","Se fabrica bombardeando californio con iones de carbono: átomo contra átomo, como en un billar microscópico."],
+[103,"Lr","Laurencio","Lawrencium",266,8,"s","Cierra la serie de los actínidos: se ha creado solo en átomos individuales.","Su nombre honra a Ernest Lawrence, inventor del ciclotrón: la máquina que 'amontonó' protones para crearlo."],
+[104,"Rf","Rutherfordio","Rutherfordium",267,4,"s","Primer elemento del bloque 6d (transactínido): se ha creado en pocos átomos que duran milisegundos.","Los elementos pesados se estudian átomo a átomo con detectores: es física de frontera, ¡sin laboratorio grande no hay forma!"],
+[105,"Db","Dubnio","Dubnium",268,4,"s","Nombrado por Dubna (Rusia), donde se creó en 1967.","Varios elementos llevan nombres de laboratorios y ciudades: la tabla periódica también cuenta historia de la ciencia."],
+[106,"Sg","Seaborgio","Seaborgium",269,4,"s","Nombrado en honor a Glenn Seaborg, descubridor de los actínidos.","Seaborg fue de los pocos científicos a los que se dedicó un elemento en vida: un honor casi único."],
+[107,"Bh","Bohrio","Bohrium",270,4,"s","Nombrado en honor a Niels Bohr, padre de la estructura atómica.","El modelo de Bohr (electrones en órbitas) es el que se enseña en clase: este elemento lo honra para siempre."],
+[108,"Hs","Hasio","Hassium",277,4,"s","Nombrado por el estado de Hesse (Alemania), donde se sintetizó.","Se han sintetizado solo unas pocas docenas de átomos: probablemente sea de lo más escaso del universo conocido."],
+[109,"Mt","Meitnerio","Meitnerium",278,9,"s","Nombrado en honor a Lise Meitner, pionera de la fisión nuclear.","Meitner explicó la fisión del uranio, pero el Nobel fue para Hahn: hoy la tabla periódica la reivindica con su nombre."],
+[110,"Ds","Darmstadtio","Darmstadtium",281,9,"s","Nombrado por Darmstadt (Alemania), donde se sintetizó en 1994.","Se crea acelerando átomos de níquel contra plomo: mil millones de choques para conseguir unos pocos átomos."],
+[111,"Rg","Roentgenio","Roentgenium",282,9,"s","Nombrado en honor a Wilhelm Röntgen, descubridor de los rayos X.","El primer Nobel de Física fue para Röntgen (1901): este elemento es su homenaje 100 años después."],
+[112,"Cn","Copernicio","Copernicium",285,9,"s","Nombrado en honor a Copérnico. Se predice que se comporta como un gas noble… o incluso algo más extraño.","Copérnico dijo que la Tierra gira alrededor del Sol: 400 años después, un elemento lleva su nombre."],
+[113,"Nh","Nihonio","Nihonium",286,9,"s","El primer elemento descubierto en Asia (Japón, 2004). 'Nihon' significa 'Japón' en japonés.","Es el primer elemento nombrado por un país de fuera de Occidente en casi un siglo: ciencia mundial."],
+[114,"Fl","Flerovio","Flerovium",289,9,"s","Nombrado por el instituto Flerov (Dubna). Se estudia la famosa 'isla de estabilidad' de los superpesados.","Se investiga si algunos superpesados pueden vivir mucho más de lo esperado: la 'isla de estabilidad' aún se explora."],
+[115,"Mc","Moscovio","Moscovium",290,9,"s","Nombrado por Moscú: se ha creado disparando iones de calcio contra bismuto.","Se 'fabrica' como en un acelerador de partículas: balas microscópicas que fusionan núcleos átomo a átomo."],
+[116,"Lv","Livermorio","Livermorium",293,9,"s","Nombrado por Lawrence Livermore (California), laboratorio donde se creó.","Su vida media es de décimas de segundo: para estudiarlo hay cuenta atrás constante en el detector."],
+[117,"Ts","Teneso","Tennessine",294,9,"s","Penúltimo elemento de la tabla: nombrado por el estado de Tennessee (EE. UU.).","Solo se han creado unos cientos de átomos: casi todas sus propiedades se conocen solo por teoría."],
+[118,"Og","Oganesón","Oganesson",294,9,"s","El elemento más pesado conocido hasta hoy: nombrado en honor a Yuri Oganessian.","El 118 cierra el período 7… ¿habrá un 119? Los científicos ya están fabricándolo: la tabla periódica sigue abierta."]
+];
+/* ================= CATEGORÍAS Y UTILIDADES ================= */
+const CATS=[
+ {n:"No metales",c:"#b49cf0",d:"Forman el aire, el agua y la vida (C, N, O…)."},
+ {n:"Metales alcalinos",c:"#5ea3f5",d:"Muy reactivos; reaccionan con el agua (Li, Na, K…)."},
+ {n:"Alcalinotérreos",c:"#f5a83c",d:"Metales reactivos, clave en huesos y minerales (Mg, Ca…)."},
+ {n:"Metales de transición",c:"#8fa3ee",d:"Metales clásicos, fuertes y muy usados (Fe, Cu, Au…)."},
+ {n:"Otros metales",c:"#f7e463",d:"Metales blandos y densos, menos clásicos (Al, Sn, Pb…)."},
+ {n:"Metaloides",c:"#b8d435",d:"Frontera entre metales y no metales: semiconductores (Si, Ge…)."},
+ {n:"Halógenos",c:"#f26fa5",d:"'Los que producen sales': muy reactivos con los metales (F, Cl, I…)."},
+ {n:"Gases nobles",c:"#58c98b",d:"Gases estables que casi no reaccionan (He, Ne, Ar…)."},
+ {n:"Lantánidos",c:"#f4ee8a",d:"'Tierras raras': imanes potentes y pantallas (Nd, Eu…)."},
+ {n:"Actínidos",c:"#ff8a70",d:"Radioactivos: combustible nuclear y detectores (U, Pu…)."},
+ {n:"Sintéticos",c:"#9aa7b8",d:"Súper pesados creados en aceleradores: casi todo se predice."}
+];
+/* Recoloreo por familia al estilo escolar (halógenos, otros metales, metaloides…) */
+const NEWC=z=>{
+ if([9,17,35,53,85,117].includes(z))return 6;
+ if([2,10,18,36,54,86,118].includes(z))return 7;
+ if([3,11,19,37,55,87].includes(z))return 1;
+ if([4,12,20,38,56,88].includes(z))return 2;
+ if((z>=21&&z<=30)||(z>=39&&z<=48)||(z>=72&&z<=80)||(z>=104&&z<=108))return 3;
+ if([13,31,49,50,51,81,82,83,84].includes(z))return 4;
+ if([5,14,32,33,52].includes(z))return 5;
+ if(z>=57&&z<=71)return 8;
+ if(z>=89&&z<=103)return 9;
+ if(z>=109&&z<=116)return 10;
+ return 0;
+};
+const STN={s:"Sólido",l:"Líquido",g:"Gas"};
+const ELEMENTS=RAW.map(r=>({z:r[0],s:r[1],n:r[2],en:r[3],m:r[4],c:r[5],st:r[6],d:r[7],f:r[8]}));
+ELEMENTS.forEach(e=>{e.c=NEWC(e.z);});
+const byZ=z=>ELEMENTS[z-1];
+const byS=s=>ELEMENTS.find(e=>e.s===s);
+const FACILES=new Set([1,2,3,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,26,29,30,35,47,53,55,79,80,82,86,92]);
+/* posición en la tabla (fila, columna) */
+function gridPos(z){
+ if(z===1)return[1,1]; if(z===2)return[1,18];
+ if(z<=4)return[2,z-2];
+ if(z<=10)return[2,z+8];
+ if(z<=12)return[3,z-10];
+ if(z<=18)return[3,z];
+ if(z<=36)return[4,z-18];
+ if(z<=54)return[5,z-36];
+ if(z<=56)return[6,z-54];
+ if(z<=70)return[9,z-56];
+ if(z===71)return[6,3];
+ if(z<=86)return[6,z-68];
+ if(z<=88)return[7,z-86];
+ if(z<=102)return[10,z-88];
+ if(z===103)return[7,3];
+ return[7,z-100];
+}
+/* configuración electrónica (orden aufbau + excepciones famosas) */
+const AUF=[["s",1,2],["s",2,2],["p",2,6],["s",3,2],["p",3,6],["s",4,2],["d",3,10],["p",4,6],["s",5,2],["d",4,10],["p",5,6],["s",6,2],["f",4,14],["d",5,10],["p",6,6],["s",7,2],["d",6,10],["p",7,6],["f",5,14]];
+const CFG_EX={24:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹",29:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s¹",41:"1s² 2s² 2p⁶ 3s² 3p⁶ 3d¹⁰ 4s² 4p⁶ 4d⁴ 5s¹",42:"…4d⁵ 5s¹",44:"…4d⁷ 5s¹",45:"…4d⁸ 5s¹",46:"…4d¹⁰",47:"…4d¹⁰ 5s¹",57:"…5d¹ 6s²",58:"…4f¹ 5d¹ 6s²",64:"…4f⁷ 5d¹ 6s²",78:"…5d⁹ 6s¹",79:"…4f¹⁴ 5d¹⁰ 6s¹",89:"…6d¹ 7s²",90:"…6d² 7s²",91:"…5f² 6d¹ 7s²",92:"…5f³ 6d¹ 7s²",96:"…5f⁷ 6d¹ 7s²",103:"…5f¹⁴ 7s² 7p¹"};
+function exCfg(z){return CFG_EX[z]||null;}
+function cfgHTML(z){
+ if(CFG_EX[z])return CFG_EX[z].replace(/(\d+)/g,"<sup>$1</sup>");
+ let rem=z,out=[];
+ for(const[t,n,cap]of AUF){if(rem<=0)break;const k=Math.min(rem,cap);rem-=k;out.push(`<span>${n}${t}<sup>${String(k).split("").map(d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]).join("")}</sup></span>`);}
+ return out.join(" ");
+}
+/* Capas electrónicas (modelo de Bohr), como en PhET */
+function shellsOf(z){
+ const counts=new Array(9).fill(0);
+ const supD={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9"};
+ const aufbau=n=>{let rem=n;for(const[t,q,cap]of AUF){if(rem<=0)break;const k=Math.min(rem,cap);rem-=k;counts[q]+=k;}};
+ let cfg=CFG_EX[z];
+ if(cfg&&cfg.startsWith("…")){
+  aufbau([2,10,18,36,54,86].filter(n=>n<z).pop());
+  cfg=cfg.slice(1);
+ }
+ if(cfg){
+  const re2=/(\d)([spdf])([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g;let m;
+  while((m=re2.exec(cfg))){counts[+m[1]]+=parseInt(m[3].split("").map(d=>supD[d]).join(""),10);}
+ }else aufbau(z);
+ return counts.filter(c=>c>0);
+}
+function shellsSVG(z){
+ const sh=shellsOf(z),R=sh.length;
+ const size=52+24*R,cx=size/2,cy=size/2;
+ let s=`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" style="flex:none">`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="#fbbf24"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#0b1020">${byZ(z).s}</text>`;
+ sh.forEach((n,i)=>{
+  const r=18+(i+1)*12;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#3b4a7e" stroke-width="1"/>`;
+  for(let k=0;k<n;k++){
+   const a=(k/n)*Math.PI*2-Math.PI/2;
+   s+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="2.4" fill="#5eead4"/>`;
+  }
+  s+=`<text x="${cx}" y="${cy-r-2.5}" text-anchor="middle" font-size="8" fill="#8b96c9">${n}</text>`;
+ });
+ return s+"</svg>";
+}
+/* estado persistente */
+const store={
+ get(k,def){try{const v=localStorage.getItem("pt_"+k);return v==null?def:JSON.parse(v)}catch(e){return def}},
+ set(k,v){try{localStorage.setItem("pt_"+k,JSON.stringify(v))}catch(e){}}
+};
+let descubiertos=new Set(store.get("desc",[]));
+/* ================= AUDIO: música generativa + efectos ================= */
+let AC=null,musicOn=store.get("music",false),sfxOn=store.get("sfx",true),musTimer=null,musGain=null;
+function ac(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();}if(AC.state==="suspended")AC.resume();return AC;}
+function beep(freq,dur=.12,type="sine",vol=.16,when=0){
+ if(!sfxOn)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain();
+ o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,c.currentTime+when);
+ g.gain.exponentialRampToValueAtTime(.001,c.currentTime+when+dur);
+ o.connect(g);g.connect(c.destination);o.start(c.currentTime+when);o.stop(c.currentTime+when+dur+.02);}catch(e){}
+}
+const SFX={
+ tap(){beep(660,.06,"triangle",.1)},
+ ok(){beep(523,.1,"sine",.18);beep(659,.1,"sine",.18,.09);beep(784,.16,"sine",.18,.18)},
+ bad(){beep(196,.2,"sawtooth",.1);beep(147,.25,"sawtooth",.1,.12)},
+ match(){beep(880,.08,"triangle",.15);beep(1175,.12,"triangle",.15,.07)},
+ win(){[523,659,784,1047,1319].forEach((f,i)=>beep(f,.16,"triangle",.16,i*.11))},
+ ach(){[784,988,1319].forEach((f,i)=>beep(f,.14,"sine",.16,i*.09))}
+};
+/* música: arpegio suave en bucle (chiptune chill) */
+const MELO=[0,4,7,11,12,11,7,4, 2,5,9,12,14,12,9,5, -3,0,4,7,9,7,4,0, -5,0,4,7,11,7,4,0]; // semitonos sobre base
+const BASSN=[0,-2,-3,-5];
+function startMusic(){
+ stopMusic();if(!musicOn)return;
+ try{const c=ac();musGain=c.createGain();musGain.gain.value=.05;musGain.connect(c.destination);}catch(e){return}
+ const base=220;let step=0;
+ const scale=f=>f*Math.pow(2,semi/12);
+ function tick(){
+  try{const c=ac();
+   const semi=MELO[step%MELO.length];
+   const f=base*Math.pow(2,(semi+(step%32<16?12:0))/12);
+   const o=c.createOscillator(),g=c.createGain();
+   o.type="triangle";o.frequency.value=f;
+   g.gain.setValueAtTime(.5,c.currentTime);g.gain.exponentialRampToValueAtTime(.01,c.currentTime+.22);
+   o.connect(g);g.connect(musGain);o.start();o.stop(c.currentTime+.25);
+   if(step%8===0){const b=c.createOscillator(),bg=c.createGain();
+    b.type="sine";b.frequency.value=base/2*Math.pow(2,BASSN[(step/8|0)%BASSN.length]/12);
+    bg.gain.setValueAtTime(.7,c.currentTime);bg.gain.exponentialRampToValueAtTime(.01,c.currentTime+.8);
+    b.connect(bg);bg.connect(musGain);b.start();b.stop(c.currentTime+.85);}
+  }catch(e){}
+  step++;
+ }
+ tick();musTimer=setInterval(tick,240);
+}
+function stopMusic(){if(musTimer){clearInterval(musTimer);musTimer=null;}if(musGain){try{musGain.disconnect()}catch(e){}musGain=null;}}
+function updAudioBtns(){
+ document.getElementById("btnMusic").textContent=musicOn?"🎵":"🔇";
+ document.getElementById("btnSound").textContent=sfxOn?"🔊":"🔈";
+}
+/* ================= TOASTS / CONFETTI / LOGROS ================= */
+function toast(msg){const t=document.createElement("div");t.className="toast";t.innerHTML=msg;document.getElementById("toasts").appendChild(t);setTimeout(()=>t.remove(),3200);}
+function confetti(n=70){
+ const cols=["#5eead4","#a78bfa","#fbbf24","#fb7185","#34d399","#60a5fa"];
+ for(let i=0;i<n;i++){const d=document.createElement("div");d.className="confetti";
+  d.style.left=Math.random()*100+"vw";d.style.background=cols[i%cols.length];
+  d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=(Math.random()*.6)+"s";
+  d.style.transform=`rotate(${Math.random()*360}deg)`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),4600);}
+}
+const ACHS=[
+ {id:"first",ic:"🔬",n:"Primer descubrimiento",d:"Abre tu primera ficha de elemento"},
+ {id:"exp20",ic:"🗺️",n:"Explorador",d:"Descubre 20 elementos"},
+ {id:"exp50",ic:"🧭",n:"Cartógrafo",d:"Descubre 50 elementos"},
+ {id:"exp118",ic:"🌌",n:"Maestro/a de la tabla",d:"Descubre los 118 elementos"},
+ {id:"streak5",ic:"🔥",n:"En racha",d:"Consigue 5 aciertos seguidos en Retos"},
+ {id:"perfect",ic:"💯",n:"Partida perfecta",d:"Saca 10/10 en una partida de Retos"},
+ {id:"memwin",ic:"🃏",n:"Memoria fotográfica",d:"Gana una partida de Memoria"},
+ {id:"locwin",ic:"🎯",n:"Ojo de aguja",d:"Completa Localízalo sin fallos"}
+];
+let logros=new Set(store.get("ach",[]));
+function unlock(id){
+ if(logros.has(id))return;
+ const a=ACHS.find(x=>x.id===id);if(!a)return;
+ logros.add(id);store.set("ach",[...logros]);SFX.ach();
+ toast(`${a.ic} <b>Logro desbloqueado:</b> ${a.n}`);
+}
+function renderAch(){
+ const s=document.getElementById("achSheet");
+ s.innerHTML=`<div class="grab"></div><h2 style="margin:4px 0 10px">🏆 Logros</h2>`+
+  ACHS.map(a=>`<div class="ach ${logros.has(a.id)?"":"lock"}"><div class="ic">${a.ic}</div><div><b>${a.n}</b><small>${a.d}</small></div><div style="margin-left:auto">${logros.has(a.id)?"✅":"🔒"}</div></div>`).join("")+
+  `<div class="navrow"><button class="btn ghost grow" onclick="document.getElementById('achOv').classList.remove('open')">Cerrar</button></div>`;
+}
+/* ================= TABLA PERIÓDICA ================= */
+let filtroCat=null, modoLocaliza=null; // modoLocaliza={intentos}
+let modoVista="fam"; // fam | blk | est
+/* Bloques s/p/d/f y colores por modo de clasificación */
+const BLKC={s:"#fbbf24",p:"#34d399",d:"#3b82f6",f:"#ec4899"};
+const ESTC={s:"#94a3b8",l:"#38bdf8",g:"#a78bfa"};
+function blockOf(el){
+ const z=el.z;
+ if(z===2)return"s"; // el helio es bloque s aunque se dibuje en el grupo 18
+ if((z>=57&&z<=70)||(z>=89&&z<=102))return"f";
+ const g=gridPos(z)[1];
+ if(g>=3&&g<=12)return"d";
+ if(g>=13)return"p";
+ return"s";
+}
+function colorOf(el){
+ if(modoVista==="blk")return BLKC[blockOf(el)];
+ if(modoVista==="est")return ESTC[el.st];
+ return CATS[el.c].c;
+}
+const fmtT=v=>v==null?"—":(v>0?"+":"")+v+" °C";
+/* Datos extra por elemento: [fusión °C, ebullición °C, densidad g/cm³, electronegatividad, año, descubridor] (valores aproximados; null = desconocido) */
+const EXTRA=[
+[-259,-253,0.00009,2.2,"1766","Henry Cavendish"],
+[-272,-269,0.00018,null,"1868","Janssen y Lockyer"],
+[181,1342,0.534,0.98,"1817","Arfvedson"],
+[1287,2470,1.85,1.57,"1798","Vauquelin"],
+[2076,4000,2.34,2.04,"1808","Gay-Lussac y Thénard"],
+[3550,4027,2.27,2.55,"Prehistórico","Conocido desde la antigüedad"],
+[-210,-196,0.00125,3.04,"1772","Daniel Rutherford"],
+[-219,-183,0.00143,3.44,"1774","Priestley y Scheele"],
+[-220,-188,0.0017,3.98,"1886","Henri Moissan"],
+[-249,-246,0.0009,null,"1898","Ramsay y Travers"],
+[98,883,0.968,0.93,"1807","Humphry Davy"],
+[650,1090,1.74,1.31,"1808","Humphry Davy"],
+[660,2519,2.7,1.61,"1825","Oersted"],
+[1414,3265,2.33,1.9,"1824","Berzelius"],
+[44,280,1.82,2.19,"1669","Hennig Brand"],
+[115,445,2.07,2.58,"Prehistórico","Conocido desde la antigüedad"],
+[-101,-34,0.0032,3.16,"1774","Carl Wilhelm Scheele"],
+[-189,-186,0.00178,null,"1894","Rayleigh y Ramsay"],
+[64,759,0.86,0.82,"1807","Humphry Davy"],
+[842,1484,1.55,1.0,"1808","Humphry Davy"],
+[1541,2836,2.99,1.36,"1879","Lars Fredrik Nilson"],
+[1668,3287,4.51,1.54,"1791","William Gregor"],
+[1910,3407,6.11,1.63,"1801","Andrés Manuel del Río"],
+[1907,2671,7.15,1.66,"1797","Nicolas Vauquelin"],
+[1246,2061,7.21,1.55,"1774","Johann Gottlieb Gahn"],
+[1538,2862,7.87,1.83,"Prehistórico","Conocido desde la antigüedad"],
+[1495,2927,8.9,1.88,"1735","Brandt"],
+[1455,2913,8.91,1.91,"1751","Axel Fredrik Cronstedt"],
+[1085,2560,8.96,1.9,"~9000 a. C.","Conocido desde la antigüedad"],
+[420,907,7.14,1.65,"1746","Andreas Marggraf"],
+[30,2400,5.91,1.81,"1875","Lecoq de Boisbaudran"],
+[938,2833,5.32,2.01,"1886","Clemens Winkler"],
+[817,615,5.73,2.18,"~1250","Alberto Magno"],
+[221,685,4.81,2.55,"1817","Berzelius y Gahn"],
+[-7,59,3.1,2.96,"1825","Antoine Jérôme Balard"],
+[-157,-153,0.00375,3.0,"1898","Ramsay y Travers"],
+[39,688,1.53,0.82,"1861","Bunsen y Kirchhoff"],
+[777,1382,2.64,0.95,"1808","Humphry Davy"],
+[1526,3336,4.47,1.22,"1794","Johan Gadolin"],
+[1855,4409,6.52,1.33,"1789","Martin Heinrich Klaproth"],
+[2477,4744,8.57,1.6,"1801","Charles Hatchett"],
+[2623,4639,10.28,2.16,"1778","Carl Wilhelm Scheele"],
+[2157,4265,11.5,1.9,"1937","Perrier y Segrè"],
+[2334,4150,12.45,2.2,"1844","Karl Ernst Klaus"],
+[1964,3695,12.41,2.28,"1804","Smithson Tennant"],
+[1555,2963,12.02,2.2,"1803","William Hyde Wollaston"],
+[962,2162,10.49,1.93,"Prehistórico","Conocido desde la antigüedad"],
+[321,767,8.65,1.69,"1817","Friedrich Stromeyer"],
+[157,2072,7.31,1.78,"1863","Reich y Richter"],
+[232,2602,7.3,1.96,"Prehistórico","Conocido desde la antigüedad"],
+[631,1587,6.7,2.05,"Antigüedad","Conocido en el Antiguo Egipto"],
+[450,988,6.24,2.1,"1782","Müller von Reichenstein"],
+[114,184,4.93,2.66,"1811","Bernard Courtois"],
+[-112,-108,0.0059,2.6,"1898","Ramsay y Travers"],
+[28,671,1.87,0.79,"1860","Bunsen y Kirchhoff"],
+[727,1897,3.62,0.95,"1808","Humphry Davy"],
+[920,3464,6.16,1.1,"1839","Carl Gustaf Mosander"],
+[798,3443,6.77,1.12,"1803","Berzelius y Hisinger"],
+[931,3403,6.77,1.13,"1885","Carl Auer von Welsbach"],
+[1016,2973,7.01,1.14,"1885","Carl Auer von Welsbach"],
+[1042,2627,7.26,1.13,"1945","Marinsky, Glendenin y Coryell"],
+[1072,1774,7.52,1.17,"1879","Lecoq de Boisbaudran"],
+[822,1529,5.26,1.2,"1901","Eugène Demarçay"],
+[1313,null,7.9,1.2,"1880","Jean Charles Galissard de Marignac"],
+[1368,null,8.23,1.2,"1843","Carl Gustaf Mosander"],
+[1412,null,8.54,1.22,"1886","Lecoq de Boisbaudran"],
+[1474,null,8.79,1.23,"1878","Delafontaine y Soret"],
+[1551,null,9.07,1.22,"1843","Carl Gustaf Mosander"],
+[1545,null,9.32,1.25,"1879","Lecoq de Boisbaudran"],
+[824,1196,6.9,1.2,"1878","Jean Charles Galissard de Marignac"],
+[1663,3402,9.84,1.27,"1907","Urbain"],
+[2233,4603,13.31,1.3,"1923","Coster y Hevesy"],
+[3017,5425,16.69,1.5,"1802","Anders Gustaf Ekeberg"],
+[3422,5627,19.25,2.36,"1783","Juan José y Fausto Elhuyar"],
+[3186,5596,21.02,1.9,"1925","Noddack, Tacke y Berg"],
+[3033,5012,22.59,2.2,"1803","Smithson Tennant"],
+[2446,4130,22.56,2.2,"1803","Smithson Tennant"],
+[1768,3825,21.45,2.28,"1735","Antonio de Ulloa"],
+[1064,2856,19.3,2.54,"Prehistórico","Conocido desde la antigüedad"],
+[-39,357,13.53,2.0,"Prehistórico","Conocido desde la antigüedad"],
+[304,1746,11.85,1.8,"1861","William Crookes"],
+[327,1749,11.34,1.87,"Prehistórico","Conocido desde la antigüedad"],
+[271,1564,9.78,2.02,"1753","Claude François Geoffroy"],
+[254,962,9.2,2.2,"1898","Marie y Pierre Curie"],
+[302,337,null,2.2,"1940","Corson, MacKenzie y Segrè"],
+[-71,-62,0.0097,null,"1900","Friedrich Ernst Dorn"],
+[27,677,null,0.7,"1939","Marguerite Perey"],
+[700,1737,5.5,0.9,"1898","Marie y Pierre Curie"],
+[1050,3227,10.07,1.1,"1899","André-Louis Debierne"],
+[1750,4788,11.72,1.3,"1829","Jöns Jacob Berzelius"],
+[1572,4027,15.37,1.5,"1913","Fajans y Göhring"],
+[1135,4131,19.1,1.38,"1789","Martin Heinrich Klaproth"],
+[644,3902,20.45,1.36,"1940","McMillan y Abelson"],
+[640,null,19.85,1.28,"1940","Seaborg, McMillan, Kennedy y Wahl"],
+[1176,2607,12.0,1.3,"1944","Seaborg et al."],
+[1345,3110,13.51,1.28,"1944","Seaborg et al."],
+[986,null,14.78,1.3,"1949","Ghiorso et al."],
+[900,null,15.1,1.3,"1950","Thompson et al."],
+[860,null,8.84,1.3,"1952","Ghiorso et al."],
+[1527,null,9.7,1.3,"1952","Ghiorso et al."],
+[827,null,10.3,1.3,"1955","Ghiorso et al."],
+[827,null,9.9,1.3,"1957–1966","JINR y Berkeley"],
+[1627,null,15.1,1.3,"1961","Ghiorso et al."],
+[null,null,23.2,1.3,"1964–1969","Dubna y Berkeley"],
+[null,null,29.3,1.3,"1967–1970","Dubna y Berkeley"],
+[null,null,35.0,1.3,"1974","Ghiorso (Berkeley)"],
+[null,null,null,1.3,"1981","GSI (Darmstadt)"],
+[null,null,40.7,1.3,"1984","GSI (Darmstadt)"],
+[null,null,37.4,1.3,"1982","GSI (Darmstadt)"],
+[null,null,34.8,1.3,"1994","GSI (Darmstadt)"],
+[null,null,28.7,1.3,"1994","GSI (Darmstadt)"],
+[null,null,14.0,null,"1996","GSI (Darmstadt)"],
+[430,null,16.0,null,"2004","RIKEN (Japón)"],
+[null,null,14.0,null,"1998","JINR (Dubna)"],
+[400,null,13.5,null,"2003","JINR y Livermore"],
+[null,null,12.9,null,"2000","JINR y Livermore"],
+[450,null,7.1,null,"2010","JINR y ORNL"],
+[null,null,5.0,null,"2002","JINR (Dubna)"]
+];
+function renderLegend(){
+ const lg=document.getElementById("legend");
+ lg.innerHTML=CATS.map((c,i)=>`<span class="lg ${filtroCat===i?"on":""}" data-c="${i}"><span class="dot" style="background:${c.c}"></span>${c.n}</span>`).join("");
+ lg.querySelectorAll(".lg").forEach(el=>{
+  el.onclick=()=>{const c=+el.dataset.c;filtroCat=(filtroCat===c?null:c);SFX.tap();renderTable();renderLegend();};
+ });
+}
+function renderTable(){buildTable("ptable");}
+function cellClick(el,d,forLoc){
+ if(forLoc&&modoLocaliza){locAnswer(el,d);return;}
+ SFX.tap();openElement(el.z);
+}
+function markDiscovered(z){
+ if(!descubiertos.has(z)){descubiertos.add(z);store.set("desc",[...descubiertos]);updColl();
+  if(descubiertos.size===1)unlock("first");
+  if(descubiertos.size>=20)unlock("exp20");
+  if(descubiertos.size>=50)unlock("exp50");
+  if(descubiertos.size>=118){unlock("exp118");confetti(120);}
+ }
+}
+function updColl(){
+ const n=descubiertos.size;
+ document.getElementById("collFill").style.width=(n/118*100)+"%";
+ document.getElementById("collTxt").textContent=`${n} de 118 elementos descubiertos`;
+}
+/* ================= IMÁGENES (Wikipedia) ================= */
+const imgCache=store.get("img3",{});
+function probeImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);setTimeout(()=>res(false),5000);im.src=src;});}
+async function trySummary(host,title){
+ for(let i=0;i<3;i++){
+  try{
+   const r=await fetch(`https://${host}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,{headers:{Accept:"application/json"}});
+   if(r.ok){const j=await r.json();return (j.thumbnail&&j.thumbnail.source)||(j.originalimage&&j.originalimage.source)||null;}
+   if(r.status===404)return null;
+  }catch(e){}
+  await new Promise(r=>setTimeout(r,600*(i+1)));
+ }
+ return null;
+}
+/* Imágenes del cuerpo del artículo (para elementos sin foto propia: científicos, diagramas…) */
+async function getArticleImg(host,title){
+ for(let attempt=0;attempt<2;attempt++){
+ try{
+  const r=await fetch(`https://${host}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=images&format=json&origin=*&imlimit=25`);
+  if(!r.ok){await new Promise(r=>setTimeout(r,800));continue;}
+  const j=await r.json();
+  const p=Object.values(j.query.pages)[0];
+  if(!p||!p.images)return null;
+  const files=p.images.map(i=>i.title).filter(t=>/\.(jpg|jpeg|png|svg)$/i.test(t)&&!/(logo|icon|symbol|question|edit-|math|loudspeaker|disputed|check|parse|arrow|crystal|featured|nuvola|star\b)/i.test(t));
+  if(!files.length)return null;
+  const r2=await fetch(`https://${host}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(files[0])}&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*`);
+  if(!r2.ok){await new Promise(r=>setTimeout(r,800));continue;}
+  const j2=await r2.json();
+  const p2=Object.values(j2.query.pages)[0];
+  const ii=p2&&p2.imageinfo&&p2.imageinfo[0];
+  return ii?(ii.thumburl||ii.url):null;
+ }catch(e){await new Promise(r=>setTimeout(r,800));}
+ }
+ return null;
+}
+async function getImg(el){
+ if(imgCache[el.s])return imgCache[el.s];
+ let url=null,rel=false;
+ const cands=[["en",el.en],["en",el.en+" (element)"],["es",el.n],["es",el.n+" (elemento)"]];
+ for(const[h,t]of cands){url=await trySummary(h,t);if(url)break;}
+ if(!url){url=await getArticleImg("en",el.en);if(url)rel=true;}
+ if(!url){url=await getArticleImg("es",el.n);if(url)rel=true;}
+ if(!url)return null;
+ url=url.replace(/\?.*$/,"");
+ const big=url.replace(/\/\d+px-([^\/]+)$/,"/640px-$1");
+ let final=url;
+ if(!rel&&big!==url&&await probeImg(big))final=big;
+ const res={url:final,rel};
+ imgCache[el.s]=res;store.set("img3",imgCache);
+ return res;
+}
+/* ================= FICHA DE ELEMENTO ================= */
+let curZ=1;
+async function openElement(z){
+ curZ=z;const el=byZ(z);
+ markDiscovered(z);
+ const cat=CATS[el.c];
+ const ex=EXTRA[el.z-1]||[];
+ const sh=document.getElementById("elSheet");
+ sh.innerHTML=`
+  <div class="grab"></div>
+  <button class="xclose" onclick="closeEl()">✕</button>
+  <div class="elhead">
+   <div class="elsym" style="background:${colorOf(el)}">${el.s}</div>
+   <div><div class="nm">${el.n}</div><div class="sub">Número atómico ${el.z} · ${cat.n} · bloque ${blockOf(el)}</div></div>
+  </div>
+  <div class="elimg" id="elImg"><div class="skel"></div><div class="cap">Cargando foto real…</div></div>
+  <div class="dgrid">
+   <div class="dbox"><b>Protones</b><span>${el.z}</span></div>
+   <div class="dbox"><b>Electrones</b><span>${el.z}</span></div>
+   <div class="dbox"><b>Neutrones (aprox)</b><span>${Math.round(el.m)-el.z}</span></div>
+   <div class="dbox"><b>Masa atómica</b><span>${el.m} u</span></div>
+   <div class="dbox"><b>Punto de fusión</b><span>${fmtT(ex[0])}</span></div>
+   <div class="dbox"><b>Punto de ebullición</b><span>${fmtT(ex[1])}</span></div>
+   <div class="dbox"><b>Densidad</b><span>${ex[2]==null?"—":ex[2]+" g/cm³"}</span></div>
+   <div class="dbox"><b>Electronegatividad</b><span>${ex[3]==null?"—":ex[3]}</span></div>
+   <div class="dbox"><b>Estado a 25 °C</b><span>${STN[el.st]}</span></div>
+   <div class="dbox"><b>Descubierto</b><span>${ex[4]||"—"}</span></div>
+   <div class="dbox" style="grid-column:1/-1"><b>Descubierto por</b><span>${ex[5]||"Desconocido"}</span></div>
+  </div>
+  <div class="dbox" style="margin-bottom:8px"><b>Configuración electrónica</b><div class="cfg" style="margin-top:6px">${cfgHTML(el.z)}</div></div>
+  <div class="dbox" style="margin-bottom:8px"><b>Capas electrónicas (modelo de Bohr)</b><div style="display:flex;gap:14px;align-items:center;margin-top:6px;justify-content:center">${shellsSVG(el.z)}<span style="font-size:16px;font-weight:800">${shellsOf(el.z).join(" · ")}</span></div></div>
+  <p class="desc">${el.d}</p>
+  <div class="fact"><b>💡 Dato curioso:</b> ${el.f}</div>
+  <div class="row">
+   <a class="btn ghost small" href="https://es.wikipedia.org/wiki/${encodeURIComponent(el.n)}_(química)" target="_blank" rel="noopener">📖 Leer más</a>
+   <button class="btn ghost small" id="favBtn">${favs.has(el.z)?"⭐ En favoritos":"☆ Favorito"}</button>
+   <span class="grow"></span>
+   <span class="pill">${descubiertos.size}/118 descubiertos</span>
+  </div>
+  <div class="navrow">
+   <button class="btn ghost grow" onclick="openElement(${z>1?z-1:118})" ${z===1?"disabled style='opacity:.4'":""}>← ${z>1?byZ(z-1).s:""}</button>
+   <button class="btn grow" onclick="openElement(${z<118?z+1:1})">${z<118?byZ(z+1).s:""} →</button>
+  </div>`;
+ document.getElementById("elOv").classList.add("open");
+ document.getElementById("favBtn").onclick=()=>{
+  if(favs.has(el.z))favs.delete(el.z);else{favs.add(el.z);vibe([20,30,20]);}
+  store.set("favs",[...favs]);SFX.tap();
+  document.getElementById("favBtn").innerHTML=favs.has(el.z)?"⭐ En favoritos":"☆ Favorito";
+  renderTable();renderLegend();
+ };
+ const img=await getImg(el);
+ const box=document.getElementById("elImg");
+ if(!box||curZ!==el.z)return;
+ if(img){box.style.backgroundImage=`url("${img.url}")`;box.innerHTML=`<div class="cap">${img.rel?"Imagen relacionada — no existe foto del elemento en sí (solo se han hecho unos pocos átomos)":"Foto real de "+el.n.toLowerCase()+" (Wikipedia)"}</div>`;}
+ else{box.style.background=`linear-gradient(135deg,${cat.c}44,${cat.c}11)`;box.innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:46px;font-weight:800;color:${cat.c}">${el.s}</div><div class="cap">Sin imagen disponible: ${el.n} es demasiado raro o sintético para fotografiarlo</div>`;}
+}
+function closeEl(){document.getElementById("elOv").classList.remove("open");}
+document.getElementById("elOv").addEventListener("click",e=>{if(e.target.id==="elOv")closeEl();});
+/* ================= MODO RETOS (QUIZ) ================= */
+const Q_N=10;
+let quiz=null;
+function poolFor(level){return level==="exp"?ELEMENTS.slice():ELEMENTS.filter(e=>FACILES.has(e.z));}
+function rnd(arr,k){const a=arr.slice();const out=[];while(out.length<k&&a.length){out.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);}return out;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderQuizHome(){
+ const best=store.get("best_quiz",{ap:0,ex:0});
+ document.getElementById("quizHome").innerHTML=`
+ <div class="hero"><h2>🧠 Retos de química</h2><p>10 preguntas aleatorias sobre símbolos, nombres, números atómicos y familias. ¡Cada acierto suma y los datos curiosos te enseñan sin darte cuenta!</p></div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px">
+   <span class="pill">🏅 Mejor (Aprendiz): ${best.ap}/100</span>
+   <span class="pill">🏆 Mejor (Experto): ${best.ex}/100</span>
+  </div>
+  <div class="opts">
+   <button class="opt" id="qAp"><span class="k">A</span><span><b>Aprendiz</b><br><small style="color:var(--mut)">Los 20 primeros + elementos famosos (Fe, Cu, Au…)</small></span></button>
+   <button class="opt" id="qEx"><span class="k">E</span><span><b>Experto</b><br><small style="color:var(--mut)">Los 118 elementos, sin piedad</small></span></button>
+  </div>
+ </div>`;
+ document.getElementById("qAp").onclick=()=>startQuiz("ap");
+ document.getElementById("qEx").onclick=()=>startQuiz("ex");
+}
+function startQuiz(level){
+ SFX.tap();
+ const pool=poolFor(level);
+ quiz={level,pool,qi:0,score:0,streak:0,bestStreak:0,hits:0,locked:false};
+ document.getElementById("quizHome").style.display="none";
+ document.getElementById("quizGame").style.display="block";
+ nextQuestion();
+}
+function makeQuestion(){
+ const {pool}=quiz;
+ if(quiz.level==="ex"&&Math.random()<0.22){
+  const h=TRENDS[Math.floor(Math.random()*TRENDS.length)];
+  return {q:h.q,target:{d:h.d,f:h.f,n:h.a,s:""},correct:h.a,opts:shuffle(h.o.map(o=>({t:o,ok:o===h.a})))};
+ }
+ const target=pickFrom(pool);
+ const types=["sym","name","z","fam","cat"];
+ const t=types[Math.floor(Math.random()*types.length)];
+ let q,correct,opts;
+ if(t==="sym"){q=`¿Cuál es el símbolo de <b>${target.n}</b>?`;correct=target.s;
+  opts=shuffle([target.s,...rnd(pool.filter(e=>e.s!==target.s),3).map(e=>e.s)]);}
+ else if(t==="name"){q=`¿Qué elemento es el símbolo <b>${target.s}</b>?`;correct=target.n;
+  opts=shuffle([target.n,...rnd(pool.filter(e=>e.n!==target.n),3).map(e=>e.n)]);}
+ else if(t==="z"){q=`¿Qué número atómico tiene <b>${target.n}</b>?`;correct=String(target.z);
+  const nums=new Set([target.z]);
+  while(nums.size<4){const d=target.z+[1,-1,2,-2,10,-10][Math.floor(Math.random()*6)];if(d>=1&&d<=118)nums.add(d);}
+  opts=shuffle([...nums].map(String));}
+ else if(t==="fam"){q=`¿A qué familia pertenece <b>${target.n}</b>?`;correct=CATS[target.c].n;
+  const others=[...new Set(CATS.map(c=>c.n))].filter(n=>n!==correct);
+  opts=shuffle([correct,...rnd(others,3)]);}
+ else{const cat=CATS[target.c];q=`¿Cuál de estos elementos pertenece a <b>${cat.n}</b>s?`;correct=target.n;
+  const others=pool.filter(e=>e.c!==target.c&&e.n!==target.n);
+  opts=shuffle([target.n,...rnd(others,3).map(e=>e.n)]);}
+ return {q,target,correct,opts:opts.map(o=>({t:o,ok:o===correct}))};
+}
+function nextQuestion(){
+ quiz.qi++;
+ if(quiz.qi>Q_N){return endQuiz();}
+ quiz.locked=false;quiz.cur=makeQuestion();
+ const q=quiz.cur;
+ document.getElementById("quizGame").innerHTML=`
+  <div class="scorebar">
+   <span class="pill">Pregunta ${quiz.qi}/${Q_N}</span>
+   <span class="pill">⭐ ${quiz.score} pts</span>
+   <span class="pill">🔥 racha ${quiz.streak}</span>
+  </div>
+  <div class="card">
+   <h3 class="q">${q.q}</h3>
+   <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${"ABCD"[i]}</span><span>${o.t}</span></button>`).join("")}</div>
+   <div id="qFeed" style="display:none"></div>
+  </div>`;
+ document.getElementById("quizGame").querySelectorAll(".opt").forEach(b=>{
+  b.onclick=()=>answerQuiz(+b.dataset.i);
+ });
+}
+function answerQuiz(i){
+ if(quiz.locked)return;quiz.locked=true;
+ const q=quiz.cur,sel=q.opts[i];recordAns(q.target.z,sel.ok);
+ const btns=document.getElementById("quizGame").querySelectorAll(".opt");
+ btns.forEach((b,bi)=>{b.disabled=true;if(q.opts[bi].ok)b.classList.add("ok");else if(bi===i&&!sel.ok)b.classList.add("bad");});
+ const feed=document.getElementById("qFeed");
+ if(sel.ok){
+  quiz.score+=10;quiz.hits++;quiz.streak++;quiz.bestStreak=Math.max(quiz.bestStreak,quiz.streak);
+  SFX.ok();if(quiz.streak>=5)unlock("streak5");
+  feed.innerHTML=`<div class="fact" style="margin-top:12px">✅ <b>¡Correcto!</b> ${q.target.d} 💡 ${q.target.f}</div>
+   <div class="navrow"><button class="btn grow" id="qNext">${quiz.qi>=Q_N?"Ver resultado":"Siguiente →"}</button></div>`;
+ }else{
+  quiz.streak=0;SFX.bad();
+  feed.innerHTML=`<div class="fact" style="margin-top:12px">❌ La respuesta era <b>${q.correct}</b>. ${q.target.d} 💡 ${q.target.f}</div>
+   <div class="navrow"><button class="btn grow" id="qNext">${quiz.qi>=Q_N?"Ver resultado":"Siguiente →"}</button></div>`;
+ }
+ feed.style.display="block";
+ document.getElementById("qNext").onclick=()=>{SFX.tap();nextQuestion();};
+}
+function endQuiz(){
+ const key=quiz.level==="ap"?"ap":"ex";
+ const best=store.get("best_quiz",{ap:0,ex:0});
+ if(quiz.score>best[key]){best[key]=quiz.score;store.set("best_quiz",best);toast("🏅 ¡Nuevo récord personal!");}
+ if(quiz.hits===Q_N){unlock("perfect");confetti(100);}
+ SFX.win();
+ document.getElementById("quizGame").innerHTML=`
+  <div class="card center" style="padding:26px 18px">
+   <div class="big">${quiz.score}/100</div>
+   <p style="color:var(--mut);margin:8px 0 2px">${quiz.hits} aciertos de ${Q_N} · racha máx. ${quiz.bestStreak}</p>
+   <p style="font-size:15px;margin:6px 0 16px">${quiz.hits===Q_N?"¡Perfección! Eres oficialmente lista/o para la selectividad ⚛️":quiz.hits>=7?"¡Muy bien! Sigue así 💪":quiz.hits>=4?"Buen intento: repasa la pestaña Explora y vuelve a intentarlo":"La química se aprende jugando: ¡explora la tabla y reintenta!"}</p>
+   <div class="opts" style="max-width:340px;margin:0 auto">
+    <button class="btn" id="qAgain">Jugar otra vez</button>
+    <button class="btn ghost" id="qHome">Elegir nivel</button>
+   </div>
+  </div>`;
+ document.getElementById("qAgain").onclick=()=>startQuiz(quiz.level);
+ document.getElementById("qHome").onclick=()=>{document.getElementById("quizGame").style.display="none";document.getElementById("quizHome").style.display="block";renderQuizHome();};
+}
+/* ================= TABLA (constructor reutilizable) ================= */
+let favs=new Set(store.get("favs",[]));
+function buildTable(id){
+ const forLoc=id==="locTable";
+ const pt=document.getElementById(id);if(!pt)return;
+ pt.innerHTML="";
+ ELEMENTS.forEach(el=>{
+  const[r,c]=gridPos(el.z);
+  const d=document.createElement("div");
+  d.className="cell";d.dataset.z=el.z;
+  d.style.gridRow=r;d.style.gridColumn=c;
+  let oculto=false;
+  if(!forLoc){
+   if(filtroCat==="favs")oculto=!favs.has(el.z);
+   else if(modoVista==="blk")oculto=blockOf(el)!==filtroCat;
+   else if(modoVista==="est")oculto=el.st!==filtroCat;
+   else if(filtroCat!=null)oculto=el.c!==filtroCat;
+  }
+  d.style.background=colorOf(el);
+  d.style.opacity=oculto?".15":"1";
+  d.innerHTML=`<span class="z">${el.z}</span><span class="sy">${el.s}</span><span class="nm">${el.n}</span>`+(forLoc?"":`<span class="ms">${el.m}</span>`)+(favs.has(el.z)&&!forLoc?`<span style="position:absolute;top:2px;right:3px;font-size:10px">⭐</span>`:"");
+  d.title=`${el.n} (${el.z})`;
+  if(forLoc||!modoLocaliza)d.onclick=()=>cellClick(el,d,forLoc);
+  pt.appendChild(d);
+ });
+}
+function renderLegend(){
+ const lg=document.getElementById("legend");
+ if(modoVista==="blk"){
+  lg.innerHTML=[["s","Bloque s — grupos 1 y 2 (+He): metales muy reactivos","#fbbf24"],
+   ["p","Bloque p — grupos 13 a 18: no metales, gases nobles y metales","#34d399"],
+   ["d","Bloque d — grupos 3 a 12: metales de transición","#3b82f6"],
+   ["f","Bloque f — lantánidos y actínidos: 'tierras raras' y radioactivos","#ec4899"]
+  ].map(([k,d,c])=>`<span class="lg ${filtroCat===k?"on":""}" data-c="${k}"><span class="dot" style="background:${c}"></span>${d}</span>`).join("");
+ }else if(modoVista==="est"){
+  lg.innerHTML=[["s","Sólidos a 25 °C (la gran mayoría)","#94a3b8"],
+   ["l","Líquidos a 25 °C (bromo y mercurio)","#38bdf8"],
+   ["g","Gases a 25 °C (H, N, O, gases nobles…)","#a78bfa"]
+  ].map(([k,d,c])=>`<span class="lg ${filtroCat===k?"on":""}" data-c="${k}"><span class="dot" style="background:${c}"></span>${d}</span>`).join("");
+ }else{
+  lg.innerHTML=`<span class="lg ${filtroCat==="favs"?"on":""}" data-c="favs"><span class="dot" style="background:#fbbf24"></span>⭐ Favoritos</span>`+
+   CATS.map((c,i)=>`<span class="lg ${filtroCat===i?"on":""}" data-c="${i}"><span class="dot" style="background:${c.c}"></span>${c.n}</span>`).join("");
+ }
+ lg.querySelectorAll(".lg").forEach(el=>{
+  el.onclick=()=>{const raw=el.dataset.c;let c;
+   if(modoVista==="fam")c=raw==="favs"?"favs":+raw;else c=raw;
+   filtroCat=(filtroCat===c?null:c);SFX.tap();renderTable();renderLegend();};
+ });
+ const fi=document.getElementById("famInfo");
+ if(fi){
+  if(typeof filtroCat==="number"&&modoVista==="fam"){fi.style.display="block";fi.innerHTML="ℹ️ <b>"+CATS[filtroCat].n+":</b> "+CATS[filtroCat].d;}
+  else if(filtroCat==="favs"){fi.style.display="block";fi.innerHTML="⭐ Mostrando solo tus elementos favoritos.";}
+  else fi.style.display="none";
+ }
+}
+/* ================= MODO MEMORIA ================= */
+let mem=null;
+function renderMemHome(){
+ const best=store.get("best_mem",null);
+ document.getElementById("memHome").innerHTML=`
+ <div class="hero"><h2>🃏 Juego de memoria</h2><p>Relacióniza cada elemento con su símbolo. Encuentra las 8 parejas en el menor número de jugadas posible.</p></div>
+ <div class="card">
+  ${best?`<div class="row" style="margin-bottom:10px"><span class="pill">🏅 Tu récord: ${best} jugadas</span></div>`:""}
+  <p style="font-size:13.5px;color:var(--mut);margin:0 0 12px">Toca una carta para girarla. Si dos cartas coinciden (nombre + símbolo), se quedan reveladas. ¡Entrena tu memoria visual con química!</p>
+  <button class="btn" id="memStart">🎮 Empezar partida</button>
+ </div>`;
+ document.getElementById("memStart").onclick=()=>startMem();
+}
+function startMem(){
+ SFX.tap();
+ const picks=rnd(ELEMENTS,8);
+ let cards=[];
+ picks.forEach(e=>{cards.push({k:"n",t:e.n,par:e.z});cards.push({k:"s",t:e.s,par:e.z});});
+ cards=shuffle(cards.map((c,i)=>({...c,i})));
+ mem={cards,flipped:[],moves:0,mist:0,lock:false,found:0};
+ document.getElementById("memHome").style.display="none";
+ const g=document.getElementById("memGame");
+ g.style.display="block";
+ g.innerHTML=`
+  <div class="scorebar"><span class="pill" id="memMoves">Jugadas: 0</span><span class="pill" id="memFound">Parejas: 0/8</span><span class="grow"></span><button class="btn ghost small" id="memQuit">Salir</button></div>
+  <div class="mgrid" id="mgrid">${cards.map((c,i)=>`<div class="mcard" data-i="${i}"><div class="inner"><div class="f">?</div><div class="b">${c.t}</div></div></div>`).join("")}</div>`;
+ document.getElementById("memQuit").onclick=()=>{g.style.display="none";document.getElementById("memHome").style.display="block";renderMemHome();};
+ g.querySelectorAll(".mcard").forEach(el=>{el.onclick=()=>memFlip(+el.dataset.i);});
+}
+function memFlip(i){
+ if(!mem||mem.lock)return;
+ const card=mem.cards[i],el=document.querySelector(`.mcard[data-i="${i}"]`);
+ if(el.classList.contains("flip")||el.classList.contains("matched"))return;
+ SFX.tap();vibe(15);
+ el.classList.add("flip");mem.flipped.push(i);
+ if(mem.flipped.length===2){
+  mem.lock=true;mem.moves++;
+  document.getElementById("memMoves").textContent=`Jugadas: ${mem.moves}`;
+  const[a,b]=mem.flipped.map(x=>mem.cards[x]);
+  if(a.par===b.par){
+   setTimeout(()=>{
+    mem.flipped.forEach(x=>document.querySelector(`.mcard[data-i="${x}"]`).classList.add("matched"));
+    mem.found++;mem.flipped=[];mem.lock=false;SFX.match();vibe([20,40,20]);
+    document.getElementById("memFound").textContent=`Parejas: ${mem.found}/8`;
+    if(mem.found===8)memWin();
+   },450);
+  }else{
+   mem.mist++;
+   setTimeout(()=>{
+    mem.flipped.forEach(x=>document.querySelector(`.mcard[data-i="${x}"]`).classList.remove("flip"));
+    mem.flipped=[];mem.lock=false;SFX.bad();vibe(60);
+   },850);
+  }
+ }
+}
+function memWin(){
+ const best=store.get("best_mem",null);
+ if(best==null||mem.moves<best){store.set("best_mem",mem.moves);toast("🏅 ¡Nuevo récord de memoria!");}
+ unlock("memwin");confetti(90);SFX.win();
+ setTimeout(()=>{
+  document.getElementById("memGame").innerHTML=`
+  <div class="card center" style="padding:26px 18px">
+   <div class="big">🎉</div>
+   <h3 style="margin:6px 0">¡Completado en ${mem.moves} jugadas!</h3>
+   <p style="color:var(--mut);margin:0 0 16px">${mem.mist<=4?"¡Memoria de elefante! 🐘":mem.mist<=8?"Muy buena memoria 💪":"Sigue practicando, lo conseguirás"}</p>
+   <button class="btn" id="memAgain">Jugar otra vez</button>
+  </div>`;
+  document.getElementById("memAgain").onclick=()=>startMem();
+ },700);
+}
+/* ================= MODO LOCALÍZALO ================= */
+let loc=null;
+const LOC_N=8;
+function renderLocHome(){
+ const best=store.get("best_loc",null);
+ document.getElementById("locHome").innerHTML=`
+ <div class="hero"><h2>🎯 Localízalo</h2><p>Te decimos un elemento y tú lo buscas en la tabla periódica. ¡Aprenderás dónde vive cada familia!</p></div>
+ <div class="card">
+  ${best?`<div class="row" style="margin-bottom:10px"><span class="pill">🏅 Tu récord: ${best}/${LOC_N} Perfectas</span></div>`:""}
+  <p style="font-size:13.5px;color:var(--mut);margin:0 0 12px">8 rondas. Si fallas dos veces, te enseñamos dónde estaba. La tabla se desplaza hacia los lados si no cabe entera.</p>
+  <button class="btn" id="locStart">🎮 Empezar</button>
+ </div>`;
+ document.getElementById("locStart").onclick=()=>startLoc();
+}
+function startLoc(){
+ SFX.tap();
+ loc={qi:0,fails:0,perfect:true,target:null,revealed:false};
+ document.getElementById("locHome").style.display="none";
+ const g=document.getElementById("locGame");
+ g.style.display="block";
+ g.innerHTML=`
+  <div class="scorebar"><span class="pill" id="locProg">1/${LOC_N}</span><span class="pill" id="locOk">✅ 0</span><span class="grow"></span><button class="btn ghost small" id="locQuit">Salir</button></div>
+  <div class="card" id="locPrompt"></div>
+  <div class="tablewrap"><div class="ptable" id="locTable"></div></div>`;
+ document.getElementById("locQuit").onclick=()=>{modoLocaliza=null;g.style.display="none";document.getElementById("locHome").style.display="block";renderLocHome();renderTable();};
+ nextLoc();
+}
+function nextLoc(){
+ loc.qi++;
+ if(loc.qi>LOC_N)return endLoc();
+ modoLocaliza={intentos:0};
+ const t=ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)];
+ loc.target=t;loc.revealed=false;
+ const hints=[];
+ hints.push(CATS[t.c].n);
+ hints.push(STN[t.st].toLowerCase()+" a temperatura ambiente");
+ document.getElementById("locPrompt").innerHTML=`
+  <div class="center"><div style="font-size:12px;color:var(--mut);margin-bottom:4px">BUSCA EN LA TABLA 👇</div>
+  <div class="big" style="font-size:26px">${t.n}</div>
+  <div style="color:var(--mut);font-size:12.5px;margin-top:6px" id="locHint">Pista: es un/una ${hints.join(" y ")}</div></div>`;
+ document.getElementById("locProg").textContent=`${loc.qi}/${LOC_N}`;
+ buildTable("locTable");
+ document.getElementById("locTable").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function locAnswer(el,d){
+ if(!modoLocaliza||loc.revealed)return;
+ const t=loc.target;
+ if(el.z===t.z){
+  d.classList.add("flashok");SFX.ok();vibe([25,50,25]);
+  modoLocaliza=null;
+  toast(`✅ ¡${t.n}! <small>${t.f}</small>`);
+  document.getElementById("locOk").textContent=`✅ ${loc.qi}`;
+  setTimeout(nextLoc,1400);
+ }else{
+  d.classList.add("flashbad");setTimeout(()=>d.classList.remove("flashbad"),500);
+  SFX.bad();vibe(70);
+  modoLocaliza.intentos++;loc.fails++;
+  if(modoLocaliza.intentos>=2){
+   loc.revealed=true;loc.perfect=false;modoLocaliza=null;
+   const cell=document.querySelector(`#locTable .cell[data-z="${t.z}"]`);
+   if(cell){cell.classList.add("flashok");toast(`Estaba aquí 👉 <b>${t.n}</b> (${t.z})`);}
+   setTimeout(nextLoc,1800);
+  }else{
+   if(modoLocaliza.intentos===1){const h=document.getElementById("locHint");if(h)h.innerHTML+=" · Empieza por «<b>"+t.n[0]+"</b>»";}
+   toast(`❌ Ese es el <b>${el.n}</b>. ¡Inténtalo otra vez!`);
+  }
+ }
+}
+function endLoc(){
+ modoLocaliza=null;
+ const perfects=LOC_N-loc.fails>=LOC_N?LOC_N:loc.qi-1-loc.fails;
+ const score=loc.perfect?LOC_N:Math.max(0,LOC_N-loc.fails);
+ const best=store.get("best_loc",0);
+ if(score>best)store.set("best_loc",score);
+ if(loc.perfect){unlock("locwin");confetti(90);}
+ SFX.win();
+ document.getElementById("locGame").innerHTML=`
+ <div class="card center" style="padding:26px 18px">
+  <div class="big">${score}/${LOC_N}</div>
+  <p style="color:var(--mut);margin:8px 0 16px">${loc.perfect?"¡Sin un solo fallo! Eres un GPS químico 🛰️":"Buen trabajo: cuantas más rondes, mejor te lo vas a recordar"}</p>
+  <button class="btn" id="locAgain">Jugar otra vez</button>
+ </div>`;
+ document.getElementById("locAgain").onclick=()=>startLoc();
+}
+/* ================= AYUDA ================= */
+function renderHelp(){
+ document.getElementById("helpSheet").innerHTML=`
+ <div class="grab"></div>
+ <h2 style="margin:4px 0 12px">❓ Cómo se juega</h2>
+ <div style="font-size:13.5px;line-height:1.65">
+ <p><b>🔍 Explora</b> — Toca cualquier elemento de la tabla para ver su ficha completa: foto real, protones, electrones, neutrones, masas, fundición… Las celdas muestran número (arriba a la izquierda), símbolo, nombre y masa atómica. Filtra por familias, bloques o estados con los botones de colores; marca favoritos con ⭐ y usa el buscador (también acepta símbolos: escribe <i>W</i> y encontrarás el wolframio).</p>
+ <p><b>🧠 Retos</b> — 10 preguntas aleatorias: símbolos, nombres, números atómicos, familias e historia. El nivel Experto añade preguntas de propiedades (tendencias).</p>
+ <p><b>🃏 Memoria</b> — Empareja cada elemento con su símbolo en el menor número de jugadas.</p>
+ <p><b>🎯 Localízalo</b> — Busca el elemento en la tabla. Si fallas, te dan más pistas hasta que lo encuentres.</p>
+ <p><b>✍️ Escribe</b> — Te sale el símbolo (o el nombre) y lo escribes: las sugerencias se acotan mientras escribes. Enseña las dos direcciones: símbolo↔nombre.</p>
+ <p><b>🔤 Símbolos</b> — Elige el símbolo correcto entre cuatro opciones, con la foto del elemento.</p>
+ <p><b>🔁 Repaso inteligente</b> — Los elementos que fallas vuelven a salir hasta que los domines.</p>
+ <p style="color:var(--mut)"><b>🎵/🔊</b> música y efectos · <b>🏆</b> logros · En PC: flechas ←/→ entre elementos, teclas A-D en los tests. En el móvil puedes añadirlo a la pantalla de inicio.</p>
+ </div>
+ <div class="navrow"><button class="btn ghost grow" onclick="document.getElementById('helpOv').classList.remove('open')">¡Entendido!</button></div>`;
+}
+/* ================= HISTORIA DE LA QUÍMICA (preguntas extra) ================= */
+const HIST=[
+ {q:"¿Qué científico creó la primera tabla periódica moderna, dejando huecos para elementos por descubrir?",a:"Dmitri Mendeléyev",o:["Dmitri Mendeléyev","Niels Bohr","Marie Curie","John Dalton"],d:"En 1869 Mendeléyev ordenó los 63 elementos conocidos por sus propiedades y dejó huecos con las propiedades predichas.",f:"Predijo el galio y el germanio años antes de que aparecieran: ¡y los números salieron casi exactos!"},
+ {q:"¿Qué científico descubrió el polonio y el radio, ganando dos premios Nobel?",a:"Marie Curie",o:["Marie Curie","Rosalind Franklin","Lise Meitner","Irène Joliot-Curie"],d:"Marie Curie aisló el polonio (1898) y el radio, y fundó la ciencia de la radioactividad.",f:"Fue la primera mujer con Nobel de Física… y también la de Química. Sus notas de laboratorio siguen siendo radiactivas."},
+ {q:"¿Qué dejó Mendeléyev en su tabla periódica original?",a:"Huecos para elementos aún no descubiertos",o:["Huecos para elementos aún no descubiertos","El nombre de 'elemento 119'","Una lista de gases nobles","Nada, estaba completa"],d:"Sus huecos预decían? —预decían propiedades como 'eka-aluminio' o 'eka-silicio'.",f:"El 'eka-silicio' era el germanio: al descubrirlo, la tabla periódica se volvió indiscutible."},
+ {q:"¿Qué elemento se descubrió primero en el Sol y muchos años después en la Tierra?",a:"Helio",o:["Helio","Oxígeno","Hierro","Carbono"],d:"En 1868 los astrónomos vieron una línea amarilla desconocida en el espectro solar: la llamaron helio, del griego 'helios'.",f:"En 1895 se encontró en un mineral terrestre… y el misterio del Sol quedó resuelto."},
+ {q:"¿Quién demostró que los electrones se organizan en niveles de energía definidos?",a:"Niels Bohr",o:["Niels Bohr","Ernest Rutherford","J.J. Thomson","Erwin Schrödinger"],d:"El modelo de Bohr (1913) explicó por qué los átomos emiten luz en colores concretos: los saltos de los electrones entre niveles.",f:"Su modelo 'planetario' se enseña en clase… aunque la versión moderna (mecánica cuántica) es mucho más rara."},
+ {q:"¿Qué descubrió Wilhelm Röntgen en 1895, ganando el primer Nobel de Física?",a:"Los rayos X",o:["Los rayos X","El electrón","La radiactividad","El neutrón"],d:"Röntgen notó un brillo extraño en una pantalla lejana mientras estudiaba tubos de descarga: había algo invisible atravesando la habitación.",f:"Su primera radiografía fue la mano de su esposa Anna: se ven el anillo y los huesos. ¡El primer 'selfi' médico!"},
+ {q:"¿Qué dos metales combinados forman el bronce?",a:"Cobre y estaño",o:["Cobre y estaño","Hierro y carbono","Plomo y zinc","Oro y plata"],d:"Hace unos 5000 años, mezclar cobre con estaño creó una aleación más dura: la Edad de Bronce cambió la historia.",f:"El bronce fue el primer 'acero' de la humanidad: herramientas, escudos y estatuas inmortales."},
+ {q:"¿Qué proceso nuclear explicó Lise Meitner (premiada con el elemento 109)?",a:"La fisión del núcleo de uranio",o:["La fisión del núcleo de uranio","La fusión en las estrellas","La desintegración beta","La radiactividad artificial"],d:"Meitner explicó que un núcleo de uranio pesado puede partirse en dos, liberando una enorme energía.",f:"El Nobel de 1944 fue solo para Otto Hahn: hoy el elemento 109, meitnerio, reivindica su lugar en la historia."},
+ {q:"¿Qué indica el número atómico (Z) de un elemento?",a:"Su número de protones",o:["Su número de protones","Su número de neutrones","Su masa","Su número de capas"],d:"El número de protones define al elemento: 6 protones = carbono, 79 = oro. Cambia un protón y cambias de elemento.",f:"Los electrones igualan a los protones en un átomo neutro: por eso la configuración electrónica empieza por el número Z."},
+ {q:"¿Qué es la 'isla de estabilidad' en la tabla periódica?",a:"La zona donde los superpesados podrían durar más que sus vecinos",o:["La zona donde los superpesados podrían durar más que sus vecinos","Una zona con minerales muy estables","El centro de la tabla","Una isla de elementos nobles"],d:"Se predice que alrededor de Z=114 y N=182 algunos superpesados podrían tener vidas medias mucho más largas.",f:"Por eso se fabrican elemento a elemento en aceleradores: cada átomo nuevo acerca la respuesta. ¿Llegaremos al 120?"}
+];
+/* ================= PREGUNTAS DE PROPIEDADES Y TENDENCIAS ================= */
+const TRENDS=[
+ {q:"¿Cuál de estos elementos tiene la electronegatividad MÁS alta?",o:["Flúor","Oxígeno","Cloro","Nitrógeno"],a:"Flúor",d:"El flúor (3,98) atrae los electrones con más fuerza que ningún otro elemento.",f:"Por eso ataca hasta al vidrio… y está en el dentífrico para cuidar tus dientes."},
+ {q:"¿Cuál tiene el punto de fusión más alto?",o:["Wolframio","Hierro","Cobre","Oro"],a:"Wolframio",d:"El wolframio funde a 3422 °C: el récord absoluto entre los metales.",f:"Las bombillas antiguas llevaban filamentos de wolframio: aguantaba el blanco calor sin derretirse."},
+ {q:"¿Cuál es el metal más DENSO de todos?",o:["Osmio","Plomo","Oro","Mercurio"],a:"Osmio",d:"El osmio: 22,6 g/cm³, casi el doble de denso que el plomo.",f:"Una pelota de tenis de osmio pesaría más de 3 kilos: la doblarías con las manos."},
+ {q:"¿Cuál es el elemento más ABUNDANTE en el universo?",o:["Hidrógeno","Helio","Oxígeno","Carbono"],a:"Hidrógeno",d:"El hidrógeno forma cerca del 75% de la masa normal del universo.",f:"Es el combustible de las estrellas: en el Sol se fusiona sin parar."},
+ {q:"¿Cuál es el más abundante en la CORTEZA terrestre?",o:["Oxígeno","Silicio","Aluminio","Hierro"],a:"Oxígeno",d:"El oxígeno (~46%): forma silicatos y óxidos, la base de las rocas.",f:"Casi la mitad de todo lo que pisas es oxígeno: forma minerales como el cuarzo."},
+ {q:"¿Cuál arde MÁS VIOLENTAMENTE al tocar el agua?",o:["Potasio","Sodio","Litio","Magnesio"],a:"Potasio",d:"Bajando en el grupo 1 los metales se vuelven más reactivos: el potasio arde solo; el sodio necesita algo de calor; el litio apenas burbujea.",f:"El potasio enciende el hidrógeno que produce al tocar el agua: ¡fuego sobre agua!"},
+ {q:"¿Cuál tiene el punto de fusión MÁS BAJO?",o:["Mercurio","Hierro","Wolframio","Cobre"],a:"Mercurio",d:"El mercurio funde a −39 °C: por eso es líquido a temperatura ambiente.",f:"Por eso se usó durante siglos en los termómetros."},
+ {q:"¿Cuál es el metal más pesado que existe de forma natural?",o:["Uranio","Plutonio","Torio","Radón"],a:"Uranio",d:"El uranio (Z=92) es el más pesado que se encuentra en la naturaleza en cantidades apreciables.",f:"Su nombre viene del planeta Urano, descubierto poco antes por Herschel."},
+ {q:"¿Cuál se usa para fabricar los IMANES más potentes?",o:["Neodimio","Hierro","Cobre","Oro"],a:"Neodimio",d:"Los imanes de neodimio (NdFeB) son los más potentes que existen.",f:"Tus auriculares y los motores del coche eléctrico los llevan."},
+ {q:"¿Cuál es el semiconductor POR EXCELENCIA de la electrónica?",o:["Silicio","Hierro","Aluminio","Azufre"],a:"Silicio",d:"El silicio es la base de todos los chips: se comporta como conductor o aislante según cómo lo trates.",f:"De la arena (sílice) se fabrica el cerebro de tu móvil."},
+ {q:"¿Qué halógeno desinfecta las PISCINAS?",o:["Cloro","Flúor","Yodo","Bromo"],a:"Cloro",d:"El cloro mata bacterias y se usa en piscinas y en el agua potable.",f:"El flúor también desinfecta, pero se usa más en los dientes; el yodo, en las heridas."}
+];
+/* ================= BUSCADOR ================= */
+function initSearch(){
+ const box=document.createElement("input");
+ box.className="opt";box.style.marginTop="10px";box.style.background="#0d1430";box.style.fontSize="16px";
+ box.placeholder="🔎 Buscar elemento (nombre o símbolo)…";
+ box.autocomplete="off";box.spellcheck=false;
+ const hero=document.querySelector("#v-explore .hero");
+ hero.appendChild(box);
+ box.addEventListener("input",()=>{
+  const q=box.value.trim().toLowerCase();
+  document.querySelectorAll("#ptable .cell:not(.ghost)").forEach(c=>{
+   c.style.boxShadow="";
+   if(!q)return;
+   const el=byZ(+c.dataset.z);
+   if(el.n.toLowerCase().startsWith(q)||el.s.toLowerCase().startsWith(q)||el.n.toLowerCase().includes(q)){
+    c.style.boxShadow="0 0 0 2.5px #fff, 0 0 14px rgba(94,234,212,.8)";
+   }
+  });
+ });
+ box.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  const q=box.value.trim().toLowerCase();if(!q)return;
+  const el=ELEMENTS.find(x=>x.s.toLowerCase()===q)||ELEMENTS.find(x=>x.s.toLowerCase().startsWith(q))||ELEMENTS.find(x=>x.n.toLowerCase().startsWith(q))||ELEMENTS.find(x=>x.n.toLowerCase().includes(q));
+  if(el){SFX.tap();openElement(el.z);}
+ });
+}
+/* ================= NAVEGACIÓN Y EVENTOS GLOBALES ================= */
+function vibe(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+function showView(v){
+ document.querySelectorAll("section.view").forEach(s=>s.classList.remove("active"));
+ document.getElementById("v-"+v).classList.add("active");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(v!=="loc"){modoLocaliza=null;}
+ window.scrollTo({top:0});
+}
+function init(){
+ renderLegend();renderTable();updColl();
+ renderQuizHome();renderMemHome();renderLocHome();renderWriteHome();renderSymHome();
+ initSearch();updAudioBtns();
+ document.querySelectorAll("#vmode button").forEach(b=>{
+  b.onclick=()=>{modoVista=b.dataset.m;filtroCat=null;SFX.tap();
+   document.querySelectorAll("#vmode button").forEach(x=>x.classList.toggle("on",x===b));
+   renderTable();renderLegend();};
+ });
+ document.querySelectorAll("#nav button").forEach(b=>{b.onclick=()=>{SFX.tap();showView(b.dataset.v);};});
+ document.getElementById("btnAch").onclick=()=>{SFX.tap();renderAch();document.getElementById("achOv").classList.add("open");};
+ document.getElementById("btnHelp").onclick=()=>{SFX.tap();renderHelp();document.getElementById("helpOv").classList.add("open");};
+ document.getElementById("helpOv").addEventListener("click",e=>{if(e.target.id==="helpOv")document.getElementById("helpOv").classList.remove("open");});
+ document.getElementById("achOv").addEventListener("click",e=>{if(e.target.id==="achOv")document.getElementById("achOv").classList.remove("open");});
+ document.getElementById("btnSound").onclick=()=>{sfxOn=!sfxOn;store.set("sfx",sfxOn);updAudioBtns();if(sfxOn)SFX.ok();};
+ document.getElementById("btnMusic").onclick=()=>{
+  musicOn=!musicOn;store.set("music",musicOn);updAudioBtns();
+  if(musicOn){ac();startMusic();toast("🎵 Música activada");}
+  else{stopMusic();toast("🔇 Música desactivada");}
+ };
+ /* la música necesita un toque del usuario (política de los navegadores) */
+ const boot=()=>{if(musicOn){ac();startMusic();}document.removeEventListener("pointerdown",boot);};
+ document.addEventListener("pointerdown",boot);
+ /* atajos de teclado para el quiz */
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closeEl();document.getElementById("achOv").classList.remove("open");document.getElementById("helpOv").classList.remove("open");return;}
+  if(document.getElementById("elOv").classList.contains("open")){
+   if(e.key==="ArrowLeft"&&curZ>1)openElement(curZ-1);
+   if(e.key==="ArrowRight"&&curZ<118)openElement(curZ+1);
+   return;
+  }
+  if(document.getElementById("quizGame").style.display!=="none"&&quiz&&!quiz.locked){
+   const map={a:0,b:1,c:2,d:3,"1":0,"2":1,"3":2,"4":3};
+   const k=e.key.toLowerCase();
+   if(k in map){answerQuiz(map[k]);}
+  }else if(document.getElementById("quizGame").style.display!=="none"&&quiz&&quiz.locked&&e.key==="Enter"){
+   const n=document.getElementById("qNext");if(n)n.click();
+  }
+ });
+ /* reinicio de progreso desde logros */
+}
+document.addEventListener("DOMContentLoaded",init);
+/* ================= REPASO INTELIGENTE (repetición espaciada) ================= */
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim();
+function getErrs(){return store.get("errs",{});}
+function pickFrom(pool){
+ const e=getErrs();
+ const hard=pool.filter(x=>(e[x.z]||0)>0);
+ if(hard.length&&Math.random()<0.65)return hard[Math.floor(Math.random()*hard.length)];
+ return pool[Math.floor(Math.random()*pool.length)];
+}
+function recordAns(z,ok){
+ const e=getErrs();
+ if(!ok)e[z]=(e[z]||0)+1;
+ else if(e[z])e[z]=Math.max(0,e[z]-1);
+ store.set("errs",e);
+}
+const revCount=()=>Object.values(getErrs()).filter(v=>v>0).length;
+/* ================= MODO ESCRIBE EL NOMBRE ================= */
+let write=null;
+function renderWriteHome(){
+ const best=store.get("best_write",0),rev=revCount();
+ document.getElementById("writeHome").innerHTML=`
+ <div class="hero"><h2>✍️ Escribe el nombre o el símbolo</h2><p>A veces te sale el símbolo y escribes su nombre; a veces al revés. Mientras escribes, las sugerencias se acotan solas: toca una para completarla. ¡Aprende las dos direcciones!</p></div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px">
+   <span class="pill">🏅 Mejor: ${best}/100</span>
+   ${rev?`<span class="pill">🔁 ${rev} elementos por repasar</span>`:""}
+  </div>
+  <div class="opts">
+   <button class="opt" id="wAp"><span class="k">A</span><span><b>Aprendiz</b><br><small style="color:var(--mut)">Elementos comunes</small></span></button>
+   <button class="opt" id="wEx"><span class="k">E</span><span><b>Experto</b><br><small style="color:var(--mut)">Los 118 elementos</small></span></button>
+  </div>
+ </div>`;
+ document.getElementById("wAp").onclick=()=>startWrite("ap");
+ document.getElementById("wEx").onclick=()=>startWrite("ex");
+}
+function startWrite(level){
+ SFX.tap();
+ write={level,pool:poolFor(level),qi:0,score:0,streak:0,locked:false};
+ document.getElementById("writeHome").style.display="none";
+ const g=document.getElementById("writeGame");g.style.display="block";
+ g.innerHTML=`
+  <div class="scorebar"><span class="pill" id="wProg"></span><span class="pill" id="wScore"></span><span class="grow"></span><button class="btn ghost small" id="wQuit">Salir</button></div>
+  <div class="card center" id="wCard"></div>`;
+ document.getElementById("wQuit").onclick=()=>{g.style.display="none";document.getElementById("writeHome").style.display="block";renderWriteHome();};
+ nextWrite();
+}
+function nextWrite(){
+ write.qi++;
+ if(write.qi>10)return endWrite();
+ write.locked=false;
+ const t=pickFrom(write.pool);
+ write.t=t;
+ write.dir=Math.random()<0.5?0:1;
+ const s=document.getElementById("wCard");
+ s.innerHTML=(write.dir===0?`
+  <div style="font-size:11.5px;color:var(--mut);letter-spacing:.5px">¿CÓMO SE LLAMA ESTE ELEMENTO?</div>
+  <div class="elsym" style="margin:12px auto;width:92px;height:92px;font-size:38px;background:${CATS[t.c].c}">${t.s}</div>
+  <div style="font-size:12px;color:var(--mut)">Número atómico ${t.z} · ${CATS[t.c].n}</div>`
+ :`
+  <div style="font-size:11.5px;color:var(--mut);letter-spacing:.5px">¿CUÁL ES EL SÍMBOLO DE…</div>
+  <div class="big" style="font-size:27px;margin:6px 0">${t.n}</div>
+  <div class="elimg" id="wImg" style="height:140px"><div class="skel"></div></div>`)
+ +`
+  <input id="wInput" class="opt" style="width:100%;text-align:center;font-size:${write.dir===0?"18":"22"}px;margin-top:12px" placeholder="${write.dir===0?"Escribe el nombre…":"Escribe el símbolo…"}" autocomplete="off" autocapitalize="${write.dir===0?"off":"characters"}" spellcheck="false">
+  <div class="opts" id="wSug" style="margin-top:8px"></div>
+  <div class="navrow">
+   <button class="btn ghost" id="wSkip">No lo sé</button>
+   <button class="btn grow" id="wCheck">Comprobar ✓</button>
+  </div>
+  <div id="wFeed" style="display:none"></div>`;
+ const inp=document.getElementById("wInput");
+ inp.addEventListener("input",()=>writeSug(inp.value));
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();writeCheck();}});
+ if(write.dir===1)getImg(t).then(img=>{const b=document.getElementById("wImg");if(!b||write.t!==t)return;if(img){b.style.backgroundImage=`url("${img.url}")`;b.innerHTML=`<div class="cap">${img.rel?"Imagen relacionada":t.n+" (Wikipedia)"}</div>`;}else b.innerHTML="";});
+ document.getElementById("wCheck").onclick=writeCheck;
+ document.getElementById("wSkip").onclick=()=>writeFeed(false,true);
+ document.getElementById("wProg").textContent=`${write.qi}/10`;
+ document.getElementById("wScore").textContent=`⭐ ${write.score}`;
+ if(!("ontouchstart"in window))inp.focus();
+}
+function writeSug(q){
+ const box=document.getElementById("wSug");
+ const nq=norm(q);
+ if(!nq){box.innerHTML="";return;}
+ const m=(write.dir===0?write.pool.filter(e=>norm(e.n).includes(nq)):write.pool.filter(e=>norm(e.s).startsWith(nq))).slice(0,5);
+ box.innerHTML=m.map(e=>`<button class="opt" data-z="${e.z}"><span class="k">${e.s}</span><span>${e.n}</span></button>`).join("");
+ box.querySelectorAll(".opt").forEach(b=>{
+  b.onclick=()=>{document.getElementById("wInput").value=byZ(+b.dataset.z).n;writeCheck();};
+ });
+}
+function writeCheck(){
+ if(write.locked)return;
+ const v=document.getElementById("wInput").value;
+ if(!v.trim()){toast(write.dir===0?"Escribe el nombre o toca «No lo sé»":"Escribe el símbolo o toca «No lo sé»");return;}
+ const t=write.t;
+ writeFeed(write.dir===0?norm(v)===norm(t.n):norm(v)===norm(t.s),false);
+}
+function writeFeed(ok,skipped){
+ write.locked=true;
+ const t=write.t;
+ recordAns(t.z,ok);
+ const feed=document.getElementById("wFeed");
+ if(ok){write.score+=10;write.streak++;SFX.ok();vibe([25,50,25]);if(write.streak>=5)unlock("streak5");}
+ else{write.streak=0;SFX.bad();vibe(70);}
+ const ans=write.dir===0?("<b>"+t.n+"</b> ("+t.s+")"):"<b>"+t.s+"</b> (nombre: "+t.n+")";
+ feed.innerHTML=`
+  <div class="fact" style="margin-top:12px">${ok?"✅ ¡Correcto!":(skipped?"👀 ":"❌ ")+"Era "+ans+"."} ${t.d} 💡 ${t.f}</div>
+  <div class="navrow"><button class="btn grow" id="wNext">${write.qi>=10?"Ver resultado":"Siguiente →"}</button></div>`;
+ feed.style.display="block";
+ document.getElementById("wInput").disabled=true;
+ document.getElementById("wSug").innerHTML="";
+ document.getElementById("wCheck").disabled=true;
+ document.getElementById("wSkip").disabled=true;
+ document.getElementById("wScore").textContent=`⭐ ${write.score}`;
+ document.getElementById("wNext").onclick=()=>{SFX.tap();nextWrite();};
+}
+function endWrite(){
+ const best=store.get("best_write",0);
+ if(write.score>best){store.set("best_write",write.score);toast("🏅 ¡Nuevo récord!");}
+ if(write.score>=100){unlock("perfect");confetti(100);}
+ SFX.win();
+ document.getElementById("writeGame").innerHTML=`
+ <div class="card center" style="padding:26px 18px">
+  <div class="big">${write.score}/100</div>
+  <p style="color:var(--mut);margin:8px 0 16px">${write.score>=80?"¡Deletreas como una profesora de química! ⚛️":write.score>=50?"Bien: los nombres se graban repitiendo ✍️":"Sigue practicando con las fichas de Explora"}</p>
+  <button class="btn" id="wAgain">Jugar otra vez</button>
+ </div>`;
+ document.getElementById("wAgain").onclick=()=>startWrite(write.level);
+}
+/* ================= MODO ELIGE EL SÍMBOLO ================= */
+let symG=null;
+function renderSymHome(){
+ const best=store.get("best_sym",0),rev=revCount();
+ document.getElementById("symHome").innerHTML=`
+ <div class="hero"><h2>🔤 Elige el símbolo</h2><p>Te sale el elemento —con su foto— y eliges su símbolo entre cuatro opciones. ¡Ojo con los parecidos: Co es cobalto, pero el carbono es C y el oxígeno O!</p></div>
+ <div class="card">
+  <div class="row" style="margin-bottom:10px">
+   <span class="pill">🏅 Mejor: ${best}/100</span>
+   ${rev?`<span class="pill">🔁 ${rev} elementos por repasar</span>`:""}
+  </div>
+  <div class="opts">
+   <button class="opt" id="sAp"><span class="k">A</span><span><b>Aprendiz</b><br><small style="color:var(--mut)">Elementos comunes</small></span></button>
+   <button class="opt" id="sEx"><span class="k">E</span><span><b>Experto</b><br><small style="color:var(--mut)">Los 118 elementos</small></span></button>
+  </div>
+ </div>`;
+ document.getElementById("sAp").onclick=()=>startSym("ap");
+ document.getElementById("sEx").onclick=()=>startSym("ex");
+}
+function startSym(level){
+ SFX.tap();
+ symG={level,pool:poolFor(level),qi:0,score:0,streak:0,locked:false};
+ document.getElementById("symHome").style.display="none";
+ const g=document.getElementById("symGame");g.style.display="block";
+ g.innerHTML=`
+  <div class="scorebar"><span class="pill" id="sProg"></span><span class="pill" id="sScore"></span><span class="grow"></span><button class="btn ghost small" id="sQuit">Salir</button></div>
+  <div class="card center" id="sCard"></div>`;
+ document.getElementById("sQuit").onclick=()=>{g.style.display="none";document.getElementById("symHome").style.display="block";renderSymHome();};
+ nextSym();
+}
+function nextSym(){
+ symG.qi++;
+ if(symG.qi>10)return endSym();
+ symG.locked=false;
+ const t=pickFrom(symG.pool);
+ symG.t=t;
+ const opts=shuffle([t.s,...rnd(symG.pool.filter(e=>e.s!==t.s),3).map(e=>e.s)]);
+ const s=document.getElementById("sCard");
+ s.innerHTML=`
+  <div style="font-size:11.5px;color:var(--mut);letter-spacing:.5px">¿CUÁL ES EL SÍMBOLO DE…</div>
+  <div class="big" style="font-size:27px;margin:6px 0">${t.n}</div>
+  <div class="elimg" id="sImg" style="height:150px"><div class="skel"></div></div>
+  <div class="opts" style="grid-template-columns:1fr 1fr;margin-top:12px">
+   ${opts.map((o,i)=>`<button class="opt" data-s="${o}" style="justify-content:center;font-size:22px;font-weight:800"><span class="k">${i+1}</span><span>${o}</span></button>`).join("")}
+  </div>
+  <div id="sFeed" style="display:none"></div>`;
+ document.getElementById("sProg").textContent=`${symG.qi}/10`;
+ document.getElementById("sScore").textContent=`⭐ ${symG.score}`;
+ s.querySelectorAll(".opt").forEach(b=>{b.onclick=()=>symAnswer(b.dataset.s,b);});
+ getImg(t).then(img=>{
+  const box=document.getElementById("sImg");if(!box||!symG||symG.t!==t)return;
+  if(img){box.style.backgroundImage=`url("${img.url}")`;box.innerHTML=`<div class="cap">${img.rel?"Imagen relacionada":t.n+" (Wikipedia)"}</div>`;}
+  else box.innerHTML=`<div class="cap" style="top:0;background:none;display:grid;place-items:center;height:100%">(${t.n}: sin foto)</div>`;
+ });
+}
+function symAnswer(sel,btn){
+ if(symG.locked)return;symG.locked=true;
+ const t=symG.t;
+ recordAns(t.z,sel===t.s);
+ document.getElementById("sCard").querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(b.dataset.s===t.s)b.classList.add("ok");else if(b===btn&&sel!==t.s)b.classList.add("bad");});
+ const feed=document.getElementById("sFeed");
+ const ok=sel===t.s;
+ if(ok){symG.score+=10;symG.streak++;SFX.ok();vibe([25,50,25]);if(symG.streak>=5)unlock("streak5");}
+ else{symG.streak=0;SFX.bad();vibe(70);}
+ feed.innerHTML=`
+  <div class="fact" style="margin-top:12px">${ok?"✅ ¡Sí! El símbolo del "+t.n.toLowerCase()+" es <b>"+t.s+"</b>.":"❌ El símbolo del "+t.n.toLowerCase()+" es <b>"+t.s+"</b>."} ${t.d} 💡 ${t.f}</div>
+  <div class="navrow"><button class="btn grow" id="sNext">${symG.qi>=10?"Ver resultado":"Siguiente →"}</button></div>`;
+ feed.style.display="block";
+ document.getElementById("sScore").textContent=`⭐ ${symG.score}`;
+ document.getElementById("sNext").onclick=()=>{SFX.tap();nextSym();};
+}
+function endSym(){
+ const best=store.get("best_sym",0);
+ if(symG.score>best){store.set("best_sym",symG.score);toast("🏅 ¡Nuevo récord!");}
+ if(symG.score>=100)confetti(100);
+ SFX.win();
+ document.getElementById("symGame").innerHTML=`
+ <div class="card center" style="padding:26px 18px">
+  <div class="big">${symG.score}/100</div>
+  <p style="color:var(--mut);margin:8px 0 16px">${symG.score>=80?"¡Dominas los símbolos! 🏆":symG.score>=50?"Vas bien: los fallados volverán a salir hasta que los pilles 🔁":"Los símbolos se aprenden con práctica: ¡a por ellos!"}</p>
+  <button class="btn" id="sAgain">Jugar otra vez</button>
+ </div>`;
+ document.getElementById("sAgain").onclick=()=>startSym(symG.level);
+}
+</script>
+</body>
+</html>
