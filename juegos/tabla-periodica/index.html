@@ -753,6 +753,8 @@ for(const k of Object.keys(PROP_I)){
  sorted.forEach((v,i)=>m.set(v,`hsl(${Math.round(220-220*(i/Math.max(1,sorted.length-1)))},72%,52%)`));
  PROP_COL[k]=m;
 }
+/* Valencias comunes (números de oxidación más habituales, nivel escolar) */
+const VAL=["1, -1","0","1","2","3","4, 2","3, 5, -3","2, -1","1","0","1","2","3","4, -4","3, 5, -3","2, 4, 6, -2","1, 3, 5, 7, -1","0","1","2","3","4, 3","5, 4, 3, 2","3, 6, 2","2, 4, 7","2, 3","2, 3","2, 3","1, 2","2","3","4, 2","3, 5, -3","2, 4, 6, -2","1, -1","0, 2","1","2","3","4","5, 3","6, 4","7, 4","4, 3","3","2, 4","1","2","3, 1","2, 4","3, 5","2, 4, 6, -2","1, 5, 7, -1","0, 2, 4","1","2","3","3, 4","3, 4","3","3","2, 3","2, 3","3","3, 4","3","3","3","2, 3","2, 3","3","4","5","6","7, 4","4, 3","3, 4","2, 4","1, 3","1, 2","1, 3","2, 4","3, 5","2, 4","1","0, 2","1","2","3","4","5, 4","6, 5, 4, 3","5, 6, 4","3, 4, 5, 6","3, 4","3, 4","3, 4","3, 4","2, 3","2, 3","2, 3","3","4","5","6","7","8","3","4","3","2","1, 3","2","1, 3","2, 4","1, 3","2, 4"];
 function renderTable(){buildTable("ptable");}
 function cellClick(el,d,forLoc){
  if(forLoc&&modoLocaliza){locAnswer(el,d);return;}
@@ -847,6 +849,8 @@ async function openElement(z){
    <div class="dbox"><b>Punto de ebullición</b><span>${fmtT(ex[1])}</span></div>
    <div class="dbox"><b>Densidad</b><span>${ex[2]==null?"—":ex[2]+" g/cm³"}</span></div>
    <div class="dbox"><b>Electronegatividad</b><span>${ex[3]==null?"—":ex[3]}</span></div>
+   <div class="dbox"><b>Valencias comunes</b><span>${VAL[el.z-1]||"—"}</span></div>
+   <div class="dbox"><b>e⁻ capa externa</b><span>${shellsOf(el.z).slice(-1)[0]}</span></div>
    <div class="dbox"><b>Estado a 25 °C</b><span>${STN[el.st]}</span></div>
    <div class="dbox"><b>Descubierto</b><span>${ex[4]||"—"}</span></div>
    <div class="dbox" style="grid-column:1/-1"><b>Descubierto por</b><span>${ex[5]||"Desconocido"}</span></div>
