@@ -1006,7 +1006,7 @@ async function openElement(z){
    <div class="dbox" style="grid-column:1/-1"><b>Descubierto por</b><span>${ex[5]||"Desconocido"}</span></div>
   </div>
   <div class="dbox" style="margin-bottom:8px"><b>Configuración electrónica</b><div class="cfg" style="margin-top:6px">${cfgHTML(el.z)}</div></div>
-  <div class="dbox" style="margin-bottom:8px"><b>Capas electrónicas (modelo de Bohr)</b><div style="display:flex;gap:14px;align-items:center;margin-top:6px;justify-content:center">${shellsSVG(el.z)}<span style="font-size:16px;font-weight:800">${shellsOf(el.z).join(" · ")}</span></div></div>
+  <div class="dbox" style="margin-bottom:8px"><b>Capas electrónicas (modelo de Bohr)</b><div style="display:flex;gap:14px;align-items:center;margin-top:6px;justify-content:center">${shellsSVG(el.z)}<span style="font-size:16px;font-weight:800">${shellsOf(el.z).join(" · ")}</span></div><div style="font-size:11px;color:var(--mut);margin-top:6px;line-height:1.45">Modelo de Bohr (1913): los electrones se ordenan en capas de energía como peldaños de una escalera (2, 8, 18, 32…). Es una simplificación útil para aprender; el modelo real es la nube de orbitales de abajo.</div></div>
   <div class="dbox" style="margin-bottom:8px"><b>Orbital y nube de probabilidad</b>
    <div style="display:flex;gap:12px;align-items:center;margin-top:6px;flex-wrap:wrap">
     <span id="orbWrap" style="flex:none">${orbitalSVG(ls.t)}</span>
