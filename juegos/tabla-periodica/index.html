@@ -1491,16 +1491,21 @@ function renderHelp(){
 }
 /* ================= TRUCOS: REGLAS MNEMOTÉCNICAS Y CANCIÓN ================= */
 const TRUCOS=[
- {g:"Grupo 1 · Metales alcalinos (+ hidrógeno)",els:"H · Li · Na · K · Rb · Cs · Fr",phrase:"«Hola LiNa, K RuBén se CaSa con Fran»",note:"Otra versión: «Hay Limones y Naranjas Ke Robaron César y Fran». Cada palabra esconde el símbolo de un metal alcalino (el hidrógeno también va en el grupo 1, arriba del todo)."},
- {g:"Grupo 2 · Alcalinotérreos",els:"Be · Mg · Ca · Sr · Ba · Ra",phrase:"«Bea, me gusta la calva del Sr. BaRa»",note:"Otra versión: «Begoña mangó en casa del Sr. BaRa». El calcio (Ca) forma los huesos y el estroncio y el bario dan color a los fuegos artificiales."},
- {g:"Grupo 13 · Boroideos",els:"B · Al · Ga · In · Tl",phrase:"«Busco al ganador inglés de atletismo»",note:"B, Al, Ga, In y Tl. El aluminio es el metal más abundante de la corteza terrestre: latas, foils y ventanas de aviones."},
- {g:"Grupo 14 · Carbonoideos",els:"C · Si · Ge · Sn · Pb",phrase:"«Como si Germán sonriese en público»",note:"Otra versión: «CaSio y Germán son pobres». Del carbono (la vida) al silicio (los chips) y al plomo (las baterías)."},
- {g:"Grupo 15 · Pnicnógenos",els:"N · P · As · Sb · Bi",phrase:"«Ninguna pera asquerosa sabe bien»",note:"N, P, As, Sb y Bi. El nitrógeno y el fósforo construyen el ADN y los huesos."},
- {g:"Grupo 16 · Calcógenos",els:"O · S · Se · Te · Po",phrase:"«Oh Sara, se te ve poco»",note:"Otra versión: «OSSeTe polar». Del oxígeno (respiración y agua) al polonio (radioactivo)."},
- {g:"Grupo 17 · Halógenos",els:"F · Cl · Br · I · At",phrase:"«Fútbol Club Barcelona i Atlético»",note:"La regla más famosa: F, Cl, Br, I y At. Compartida por un amigo químico."},
- {g:"Grupo 18 · Gases nobles",els:"He · Ne · Ar · Kr · Xe · Rn",phrase:"«Ha nacido en Aragón criando serpientes y ranas»",note:"He, Ne, Ar, Kr, Xe y Rn. Ninguno reacciona con nada: por eso los neones brillan sin quemarse."}
-];
-const CANCION=[
+ {g:"Grupo 1 · Metales alcalinos (+ hidrógeno)",els:"H · Li · Na · K · Rb · Cs · Fr",phrase:"«Hola LiNa, K RuBén se CaSa con Fran»",note:"Otra versión: «Hay Limones y Naranjas Ke Robaron César y Fran». Cada palabra esconde el símbolo de un metal alcalino (el hidrógeno también va en el grupo 1, arriba del todo).",more:[{p:"LiNa Ke es Rubia Casó en Francia",s:"Anales de Química"},{p:"Hola, Lina. Somos personas raras, curiosas y frikis",s:"Escuela de la Memoria"}]},
+ {g:"Grupo 2 · Alcalinotérreos",els:"Be · Mg · Ca · Sr · Ba · Ra",phrase:"«Bea, me gusta la calva del Sr. BaRa»",note:"Otra versión: «Begoña mangó en casa del Sr. BaRa». El calcio (Ca) forma los huesos y el estroncio y el bario dan color a los fuegos artificiales.",more:[{p:"Beto Mágico Canta Sobre Barcos Raros",s:"Cursealo"},{p:"Beo Magníficos Cazadores eStrujar Barias Ratas",s:"Amigos de la Química"}]},
+ {g:"Grupo 13 · Boroideos",els:"B · Al · Ga · In · Tl",phrase:"«Busco al ganador inglés de atletismo»",note:"B, Al, Ga, In y Tl. El aluminio es el metal más abundante de la corteza terrestre: latas, foils y ventanas de aviones.",more:[{p:"Bamos a la Ganadería India de Tarántulas",s:"Mérit"}]},
+ {g:"Grupo 14 · Carbonoideos",els:"C · Si · Ge · Sn · Pb",phrase:"«Como si Germán sonriese en público»",note:"Otra versión: «CaSio y Germán son pobres». Del carbono (la vida) al silicio (los chips) y al plomo (las baterías).",more:[{p:"Como si la gente sonriera al público",s:"Vicky García, Amigos de la Química"}]},
+ {g:"Grupo 15 · Pnicnógenos",els:"N · P · As · Sb · Bi",phrase:"«Ninguna pera asquerosa sabe bien»",note:"N, P, As, Sb y Bi. El nitrógeno y el fósforo construyen el ADN y los huesos.",more:[{p:"Ninguna profesora asturiana sabe de biología",s:"Escuela de la Memoria"},{p:"Ni por Asomo Sabré Biología",s:"GoConqr"}]},
+ {g:"Grupo 16 · Calcógenos",els:"O · S · Se · Te · Po",phrase:"«Oh Sara, se te ve poco»",note:"Otra versión: «OSSeTe polar». Del oxígeno (respiración y agua) al polonio (radioactivo).",more:[{p:"O sales para Sevilla o te quedas en Portugal",s:"Escuela de la Memoria"}]},
+ {g:"Grupo 17 · Halógenos",els:"F · Cl · Br · I · At",phrase:"«Fútbol Club Barcelona i Atlético»",note:"La regla más famosa: F, Cl, Br, I y At. Compartida por un amigo químico.",more:[{p:"Fuiste Clara Bronceada Inocente y Atractiva",s:"CEIP Loreto"},{p:"Flavio Briatore (F-Cl-avio-Br-I-At-ore)",s:"Biogenmol"}]},
+ {g:"Grupo 18 · Gases nobles",els:"He · Ne · Ar · Kr · Xe · Rn",phrase:"«Ha nacido en Aragón criando serpientes y ranas»",note:"He, Ne, Ar, Kr, Xe y Rn. Ninguno reacciona con nada: por eso los neones brillan sin quemarse.",more:[{p:"Hermano Negro Ármate Kontra la Xenofobia y el Racismo",s:"Anales de Química"},{p:"Helados Nevados Ardían Kon Xocolate Rico",s:"Cursealo"}]},
+ {g:"Período 2 · los 8 que más se usan",els:"Li · Be · B · C · N · O · F · Ne",phrase:"«Linda Bella, Bonita Como Nunca, Olvida Flores Negras»",note:"Li-Be-B-C-N-O-F-Ne en orden: el período 2 es el que más sale en los ejercicios y en las fórmulas.",more:[{p:"Bebo Coca-cola Normal O Fría de la Nevera (B-C-N-O-F-Ne)",s:"Biogenmol"}]},
+ {g:"Período 3",els:"Na · Mg · Al · Si · P · S · Cl · Ar",phrase:"«¿Cómo te fue el examen de ayer? NorMAl, SusPenSo ClAro»",note:"Una pregunta que esconde el período entero: Na-Mg-Al-Si-P-S-Cl-Ar. Cada palabra en negrita guarda su símbolo.",more:[{p:"Nadie Mágico Alcanza Siempre Paz Sin Claro Arte",s:"Cursealo"}]},
+ {g:"Metales de transición (período 4)",els:"Sc · Ti · V · Cr · Mn · Fe · Co · Ni · Cu · Zn",phrase:"«eSCandinavia TIene Voluminosos CRáteres MuNdiales FEos COmo NInguno CUando ZumbaN»",note:"Sc-Ti-V-Cr-Mn-Fe-Co-Ni-Cu-Zn: el bloque d entero en una frase. Ojo con el hierro (Fe) y el cobre (Cu): su nombre no se parece a su símbolo.",more:[{p:"El Kurdo CaSi TuVo todos los CroMos en la Feria de ColoNia…",s:"Anales de Química (incluye K y Ca)"}]},
+ {g:"Lantánidos · si tu profe los pide",els:"Ce · Pr · Nd · Pm · Sm · Eu · Gd · Tb · Dy · Ho · Er · Tm · Yb · Lu",phrase:"«CEcilia PRimero NaDo, ProMetiendo a SuMadre EUgenia la GorDa que Gozaba TuMbada DYsfrutando, HOloturias, ERmitaños y TaMbien YerBa del LUgar»",note:"Las 14 tierras raras en una sola frase larguísima (CEIP Loreto). En los juegos vienen desactivadas por defecto: actívalas en Explora si las necesitas.",more:[]},
+ {g:"Actínidos · si tu profe los pide",els:"Th · Pa · U · Np · Pu · Am · Cm · Bk · Cf · Es · Fm · Md · No · Lr",phrase:"«El THoro PAsó Uno a NePtuno, la PUra AMericana CoMía y Bebía CaFé ESpañol y FuMaba MaDera de NOgal Lisa»",note:"Los 14 actínidos en una frase (CEIP Loreto): del torio al lawrencio. También opcionales en los juegos.",more:[]},
+ {g:"Los 11 primeros elementos (H → Na)",els:"H · He · Li · Be · B · C · N · O · F · Ne · Na",phrase:"«La BBC NO FuNcioNa»",note:"La regla de los abogados (Anales de Química): cada letra en negrita esconde un elemento, del hidrógeno al sodio. Perfecta para empezar.",more:[{p:"Buen Cazador No Olvida Fusil (B-C-N-O-F)",s:"Alex Ríos, Amigos de la Química"}]}
+];const CANCION=[
  "(ritmo: palmas, 4/4 — cántalo en voz alta)",
  "H-He: ¡empieza la lista!",
  "Li-Be-B-C-N-O-F-Ne,",
@@ -1520,7 +1525,7 @@ const CANCION=[
 function renderTrucos(){
  const t=document.getElementById("truHome");if(!t)return;
  t.innerHTML=`
- <div class="hero"><h2>💡 Trucos para memorizar</h2><p>Reglas mnemotécnicas, la canción de la tabla periódica y los nombres de los grupos. Lo que usan los colegas para no perder nunca un símbolo.</p></div>
+ <div class="hero"><h2>💡 Trucos para memorizar</h2><p>Las mejores reglas mnemotécnicas de internet (y las de tu amigo químico), la canción de la tabla periódica y los nombres de los grupos. Cada frase guarda los símbolos en su orden.</p></div>
  <div class="card"><b>📚 Los grupos y sus nombres</b>
   <div style="font-size:13px;line-height:1.8;margin-top:6px">
    <b>1</b> Metales alcalinos · <b>2</b> Alcalinotérreos · <b>3-12</b> Metales de transición ·
@@ -1528,16 +1533,17 @@ function renderTrucos(){
    <b>16</b> Calcógenos (anfígenos) · <b>17</b> Halógenos · <b>18</b> Gases nobles.
    <br>Los <b>períodos</b> son las filas (del 1 al 7) y los <b>grupos</b> las columnas (del 1 al 18): ahora van numerados arriba y a la izquierda de la tabla.
   </div></div>
- ${TRUCOS.map(x=>`<div class="card"><b>${x.g}</b> <span style="color:var(--mut);font-size:12px">(${x.els})</span><div style="font-size:16px;font-weight:800;margin:6px 0">${x.phrase}</div><div style="font-size:12.5px;color:var(--mut);line-height:1.5">${x.note}</div></div>`).join("")}
+ ${TRUCOS.map(x=>`<div class="card"><b>${x.g}</b> <span style="color:var(--mut);font-size:12px">(${x.els})</span><div style="font-size:16px;font-weight:800;margin:6px 0">${x.phrase}</div><div style="font-size:12.5px;color:var(--mut);line-height:1.5">${x.note}</div>${x.more&&x.more.length?`<div style="font-size:12px;color:var(--mut);margin-top:6px;line-height:1.6">🔄 Otras versiones: ${x.more.map(m=>"«"+m.p+"» <i>("+m.s+")</i>").join(" · ")}</div>`:""}</div>`).join("")}
+ <div class="card"><b>⚠️ Los símbolos que no salen del español</b>
+  <div style="font-size:12.5px;line-height:1.7;margin-top:6px">Vienen del latín o del griego y son los que más se olvidan en los exámenes: <b>Na</b> sodio (natrium) · <b>K</b> potasio (kalium) · <b>Fe</b> hierro (ferrum) · <b>Cu</b> cobre (cuprum) · <b>Ag</b> plata (argentum) · <b>Au</b> oro (aurum) · <b>Hg</b> mercurio (hydrargyrum) · <b>Pb</b> plomo (plumbum) · <b>Sn</b> estaño (stannum) · <b>Sb</b> antimonio (stibium) · <b>S</b> azufre (sulphur) · <b>I</b> yodo (ioeides).</div></div>
  <div class="card"><b>🎤 La canción de la tabla periódica</b>
   <pre style="white-space:pre-wrap;font-size:13px;line-height:1.7;margin:8px 0">${CANCION.join("\n")}</pre>
   <button class="btn grow" id="btnChant">▶️ Canturrear con ritmo (los 118 elementos)</button>
   <div style="font-size:12px;color:var(--mut);margin-top:6px">Se muestran los símbolos uno a uno al ritmo de un golpe: repítelos en voz alta. Es la técnica de las «canciones chorras» de YouTube, hecha a medida.</div>
  </div>
- <div class="hint">Regla mnemotécnica = frase tonta pero vívida: el cerebro recuerda mejor lo raro, con ritmo e imágenes. Úsalos antes del examen (y en el examen, si los necesita).</div>`;
+ <div class="hint">Regla mnemotécnica = frase tonta pero vívida: el cerebro recuerda mejor lo raro, con ritmo e imágenes. Inventa las tuyas: las que creas tú se recuerdan todavía mejor.</div>`;
  document.getElementById("btnChant").onclick=()=>{SFX.tap();startChant();};
-}
-/* modo canturrear */
+}/* modo canturrear */
 let chantT=null,chantI=0;
 function chantKick(){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(160,c.currentTime);o.frequency.exponentialRampToValueAtTime(48,c.currentTime+.09);g.gain.setValueAtTime(.22,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.1);o.connect(g);g.connect(c.destination);o.start(c.currentTime);o.stop(c.currentTime+.12);}catch(e){}}
 function chantTick(){
