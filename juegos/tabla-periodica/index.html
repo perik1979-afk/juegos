@@ -530,6 +530,42 @@ function shellsSVG(z){
  });
  return s+"</svg>";
 }
+/* Orbitales y nube de probabilidad */
+const ORB_D={s:"una esfera (la nube es esférica)",p:"una mancuerna con dos lóbulos (+ y −)",d:"un trébol de cuatro lóbulos",f:"una flor de ocho lóbulos"};
+function lastSubshell(z){
+ const sup2d={"⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9"};
+ let cfg=CFG_EX[z];
+ if(cfg)cfg=cfg.replace(/[⁰¹²³⁴⁵⁶⁷⁸]/g,c=>sup2d[c]);
+ else{const toks=[];let rem=z;for(const[t,n,cap]of AUF){if(rem<=0)break;const k=Math.min(rem,cap);rem-=k;toks.push(n+t+k);}cfg=toks.join(" ");}
+ const m=[...cfg.matchAll(/(\d)([spdf])(\d+)/g)];
+ if(!m.length)return{n:1,t:"s"};
+ const l=m[m.length-1];return{n:+l[1],t:l[2]};
+}
+function orbitalSVG(type){
+ const S=170,cx=85,cy=85;
+ const DIRS={s:[[0,0]],p:[[0,-1],[0,1]],d:[[.71,.71],[.71,-.71],[-.71,.71],[-.71,-.71]],f:[[1,0],[.71,.71],[0,1],[-.71,.71],[-1,0],[-.71,-.71],[0,-1],[.71,-.71]]}[type];
+ let seed=type.charCodeAt(0)*13+7;
+ const rand=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+ const gauss=()=>(rand()+rand()+rand()-1.5)/1.5;
+ let out=`<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" xmlns="http://www.w3.org/2000/svg" style="flex:none;background:#0d1430;border-radius:12px">`;
+ DIRS.forEach((d,i)=>{
+  if(d[0]===0&&d[1]===0)return;
+  const ang=Math.atan2(d[1],d[0])*180/Math.PI+90;
+  const col=i%2?"#fb7185":"#5eead4";
+  out+=`<ellipse cx="${cx}" cy="${cy}" rx="${type==="f"?9:13}" ry="${type==="f"?34:46}" fill="${col}" opacity=".14" transform="rotate(${ang} ${cx} ${cy})"/>`;
+ });
+ const N=type==="s"?300:200;
+ for(let i=0;i<N;i++){
+  const li=Math.floor(rand()*DIRS.length);const d=DIRS[li];
+  let x,y,col=li%2?"#fb7185":"#5eead4";
+  if(type==="s"){const r=Math.abs(gauss())*40+3;const a=rand()*Math.PI*2;x=cx+r*Math.cos(a);y=cy+r*Math.sin(a);col="#5eead4";}
+  else{const along=Math.abs(gauss())*40+6;const perp=gauss()*9;x=cx+d[0]*along-d[1]*perp;y=cy+d[1]*along+d[0]*perp;}
+  out+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.2" fill="${col}" opacity=".75"/>`;
+ }
+ out+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#fbbf24"/></svg>`;
+ return out;
+}
+function setOrb(t){document.getElementById("orbWrap").innerHTML=orbitalSVG(t);SFX.tap();}
 /* estado persistente */
 const store={
  get(k,def){try{const v=localStorage.getItem("pt_"+k);return v==null?def:JSON.parse(v)}catch(e){return def}},
@@ -944,6 +980,7 @@ async function openElement(z){
  markDiscovered(z);
  const cat=CATS[el.c];
  const ex=EXTRA[el.z-1]||[];
+ const ls=lastSubshell(el.z);
  const sh=document.getElementById("elSheet");
  sh.innerHTML=`
   <div class="grab"></div>
@@ -970,6 +1007,18 @@ async function openElement(z){
   </div>
   <div class="dbox" style="margin-bottom:8px"><b>Configuración electrónica</b><div class="cfg" style="margin-top:6px">${cfgHTML(el.z)}</div></div>
   <div class="dbox" style="margin-bottom:8px"><b>Capas electrónicas (modelo de Bohr)</b><div style="display:flex;gap:14px;align-items:center;margin-top:6px;justify-content:center">${shellsSVG(el.z)}<span style="font-size:16px;font-weight:800">${shellsOf(el.z).join(" · ")}</span></div></div>
+  <div class="dbox" style="margin-bottom:8px"><b>Orbital y nube de probabilidad</b>
+   <div style="display:flex;gap:12px;align-items:center;margin-top:6px;flex-wrap:wrap">
+    <span id="orbWrap" style="flex:none">${orbitalSVG(ls.t)}</span>
+    <div style="font-size:12px;line-height:1.55;color:var(--mut);flex:1;min-width:190px">
+     El último electrón de ${el.n} entra en el orbital <b style="color:var(--txt)">${ls.n}${ls.t}</b>: su nube tiene forma de ${ORB_D[ls.t]}.
+     Los puntos muestran <b>qué zonas son más probables</b> para encontrar un electrón: no gira como un planeta, es una nube borrosa.
+     <div style="margin-top:6px">Comparar formas:
+      ${["s","p","d","f"].map(x=>`<button class="btn ghost small" style="padding:3px 8px;font-size:11px" onclick="setOrb('${x}')">${x}</button>`).join("")}
+     </div>
+    </div>
+   </div>
+  </div>
   <p class="desc">${el.d}</p>
   <div class="fact"><b>💡 Dato curioso:</b> ${el.f}</div>
   <div class="row">
@@ -1367,7 +1416,7 @@ function renderHelp(){
  <div class="grab"></div>
  <h2 style="margin:4px 0 12px">❓ Cómo se juega</h2>
  <div style="font-size:13.5px;line-height:1.65">
- <p><b>🔍 Explora</b> — Toca cualquier elemento de la tabla para ver su ficha completa: foto real, protones, electrones, neutrones, masas, fundición… Las celdas muestran número (arriba a la izquierda), símbolo, nombre y masa atómica. Filtra por familias, bloques o estados con los botones de colores; marca favoritos con ⭐ y usa el buscador (también acepta símbolos: escribe <i>W</i> y encontrarás el wolframio).</p>
+ <p><b>🔍 Explora</b> — Toca cualquier elemento de la tabla para ver su ficha completa: foto real, protones, electrones, neutrones, masas, fundición, valencias, capas de Bohr y la forma de sus orbitales con la nube de probabilidad. Las celdas muestran número (arriba a la izquierda), símbolo, nombre y masa atómica. Filtra por familias, bloques o estados con los botones de colores; marca favoritos con ⭐ y usa el buscador (también acepta símbolos: escribe <i>W</i> y encontrarás el wolframio).</p>
  <p><b>🧠 Retos</b> — 10 preguntas aleatorias: símbolos, nombres, números atómicos, familias e historia. El nivel Experto añade preguntas de propiedades (tendencias).</p>
  <p><b>🃏 Memoria</b> — Empareja cada elemento con su símbolo en el menor número de jugadas.</p>
  <p><b>🎯 Localízalo</b> — Busca el elemento en la tabla. Si fallas, te dan más pistas hasta que lo encuentres.</p>
