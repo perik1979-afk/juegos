@@ -58,10 +58,12 @@ section.view.active{display:block}
 /* ---- tabla periódica ---- */
 .tablewrap{overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .ptable{
-  display:grid;grid-template-columns:repeat(18,minmax(56px,1fr));
-  grid-template-rows:repeat(7,auto) 14px repeat(2,auto);
-  gap:4px;min-width:1080px;
+  display:grid;grid-template-columns:24px repeat(18,minmax(56px,1fr));
+  grid-template-rows:18px repeat(7,auto) 14px repeat(2,auto);
+  gap:4px;min-width:1104px;
 }
+.ax{display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--mut);user-select:none}
+.rsph{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.8),rgba(255,255,255,.22) 65%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.55);pointer-events:none;opacity:.85}
 .cell{
   aspect-ratio:1;border-radius:7px;border:1px solid rgba(255,255,255,.14);
   display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
@@ -85,7 +87,7 @@ section.view.active{display:block}
 .cell .ms{font-size:8px;font-weight:700;opacity:.8;text-align:center;line-height:1.1}
 .cell.ghost{background:transparent;border:1px dashed var(--line);color:var(--mut);cursor:default;font-size:9px;font-weight:600;align-items:center;justify-content:center}
 @media(min-width:900px){
- .ptable{min-width:0;grid-template-columns:repeat(18,minmax(0,1fr))}
+ .ptable{min-width:0;grid-template-columns:24px repeat(18,minmax(0,1fr))}
  .cell .sy{font-size:18px}
  .cell .nm{font-size:9.5px}
  .cell .ms{font-size:8.5px}
@@ -287,8 +289,21 @@ a{color:var(--acc)}
       <button data-m="prop" data-p="mp">🔥 Fusión</button>
       <button data-m="prop" data-p="dens">⚖️ Densidad</button>
       <button data-m="prop" data-p="en">🧲 Electroneg.</button>
+      <button data-m="prop" data-p="radio">📏 Radio</button>
+      <button data-m="prop" data-p="ion">⚡ Ionización</button>
+      <button data-m="prop" data-p="afin">➖ Afinidad</button>
+      <button data-m="prop" data-p="met">🪙 Metálico</button>
     </div>
     <div class="row" style="margin-top:8px"><button class="btn ghost small" onclick="window.print()">🖨️ Imprimir póster de la tabla</button></div>
+    <div class="card" style="margin-top:8px;padding:10px 12px">
+     <b style="font-size:13px">⚙️ ¿Qué elementos salen en los juegos?</b>
+     <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">
+      <label class="pill" style="cursor:pointer"><input type="checkbox" id="jLan" style="vertical-align:-2px"> Lantánidos (57-71)</label>
+      <label class="pill" style="cursor:pointer"><input type="checkbox" id="jAct" style="vertical-align:-2px"> Actínidos (89-103)</label>
+      <label class="pill" style="cursor:pointer"><input type="checkbox" id="jPes" style="vertical-align:-2px"> Pesados (después del Rf)</label>
+     </div>
+     <small style="color:var(--mut);display:block;margin-top:6px;line-height:1.5">En instituto no suelen entrar los lantánidos, los actínidos ni los transuránicos: márcalos para incluirlos en Retos, Memoria, Localízalo, Escribe y Símbolos. La tabla siempre los muestra.</small>
+    </div>
     <div class="legend" id="legend"></div>
     <div class="hint" id="famInfo" style="display:none"></div>
     <div class="tablewrap"><div class="ptable" id="ptable"></div></div>
@@ -299,6 +314,7 @@ a{color:var(--acc)}
   <section class="view" id="v-loc"><div id="locHome"></div><div id="locGame" style="display:none"></div></section>
   <section class="view" id="v-write"><div id="writeHome"></div><div id="writeGame" style="display:none"></div></section>
   <section class="view" id="v-sym"><div id="symHome"></div><div id="symGame" style="display:none"></div></section>
+  <section class="view" id="v-trucos"><div id="truHome"></div></section>
 </main>
 <nav id="nav">
   <button data-v="explore" class="on"><span class="ic">🔍</span>Explora</button>
@@ -307,11 +323,21 @@ a{color:var(--acc)}
   <button data-v="loc"><span class="ic">🎯</span>Localízalo</button>
   <button data-v="write"><span class="ic">✍️</span>Escribe</button>
   <button data-v="sym"><span class="ic">🔤</span>Símbolos</button>
+  <button data-v="trucos"><span class="ic">💡</span>Trucos</button>
 </nav>
 <div class="overlay" id="elOv"><div class="sheet" id="elSheet"></div></div>
 <div class="overlay" id="achOv"><div class="sheet" id="achSheet"></div></div>
 <div class="overlay" id="helpOv"><div class="sheet" id="helpSheet"></div></div>
 <div class="overlay" id="musOv"><div class="sheet" id="musSheet"></div></div>
+<div class="overlay" id="chantOv"><div class="sheet" style="text-align:center">
+ <div class="grab"></div>
+ <div style="font-size:11.5px;color:var(--mut);letter-spacing:1px;margin-top:4px">LA CANCIÓN DE LA TABLA · CANTURREAR</div>
+ <div id="chantBig" style="font-size:88px;font-weight:900;margin:12px 0 2px;color:var(--acc2)">H</div>
+ <div id="chantName" style="font-size:17px;font-weight:700">Hidrógeno</div>
+ <div id="chantProg" style="color:var(--mut);font-size:12px;margin-top:6px">0 / 118</div>
+ <div style="font-size:12px;color:var(--mut);margin-top:8px">Repite cada nombre en voz alta al ritmo del golpe 👏</div>
+ <div class="navrow"><button class="btn ghost grow" onclick="stopChant()">⏹ Parar</button></div>
+</div></div>
 <div id="toasts"></div>
 <script>"use strict";
 /* ================= DATOS: [Z, símbolo, nombre, nombre-inglés, masa, categoría, estado, descripción, dato curioso] =================
@@ -368,7 +394,7 @@ const RAW=[
 [49,"In","Indio","Indium",114.82,5,"s","Metal blando que hace posibles las pantallas táctiles (óxido de indio y estaño, ITO).","Tu pantalla táctil lleva indio: sin él, el cristal no detectaría los dedos porque no conduciría electricidad."],
 [50,"Sn","Estaño","Tin",118.71,5,"s","Se usa para soldar (soldaduras sin plomo) y desde la Antigüedad para hacer bronce con el cobre.","La Edad de Bronce: cobre + estaño = bronce, el primer 'acero' de la humanidad."],
 [51,"Sb","Antimonio","Antimony",121.76,6,"s","Semimetal usado en retardantes de llama y en el kohl de la antigua Egipto.","Las egipcias se pintaban los ojos con antimonio: además de bonito, protegía del sol del desierto."],
-[52,"Te","Telurio","Tellurium",127.60,6,"s","Semimetal usado en paneles solares delgados y en CDs regrabables.","Algunos meteoritos traen telurio: es de los elementos más raros de todo el planeta Tierra."],
+[52,"Te","Teluro","Tellurium",127.60,6,"s","Semimetal usado en paneles solares delgados y en CDs regrabables.","Algunos meteoritos traen telurio: es de los elementos más raros de todo el planeta Tierra."],
 [53,"I","Yodo","Iodine",126.90,0,"s","Necesario para la tiroides. Desinfecta (tintura de yodo) y se sublima: pasa de sólido a vapor morado.","El yodo se sublima: al calentararlo pasa de sólido a gas morado sin pasar por líquido. Un truco clásico de laboratorio."],
 [54,"Xe","Xenón","Xenon",131.29,1,"g","Gas noble para focos de cine, láseres y motores iónicos de naves espaciales.","Las sondas espaciales usan propulsión iónica de xenón: empujan con 'viento' de iones durante años sin dejar de acelerar."],
 [55,"Cs","Cesio","Caesium",132.912,2,"s","Define el segundo: los relojes atómicos de cesio son el patrón del tiempo mundial.","El segundo se define como 9 192 631 770 vibraciones del átomo de cesio-133. ¡Tu reloj del móvil se ajusta a este elemento!"],
@@ -389,7 +415,7 @@ const RAW=[
 [70,"Yb","Iterbio","Ytterbium",173.05,7,"s","Relojes atómicos ultraprecisos: no perderían ni un segundo en miles de millones de años.","Los relojes de iterbio son tan precisos que, si los dejaras correr, se equivocarían menos que uno al día cada eones."],
 [71,"Lu","Lutecio","Lutetium",174.97,7,"s","Se usa en exploraciones médicas (TAC/PET) y en catalizadores de refinería.","El PET escáner detecta destellos de lutecio: permite ver tumores en una fase muy temprana."],
 [72,"Hf","Hafnio","Hafnium",178.49,4,"s","Absorbe neutrones sin volverse radiactivo: controla los reactores nucleares.","Las barras de control de un reactor son de hafnio: 'absorben' neutrones como un regulador del fuego."],
-[73,"Ta","Tantalio","Tantalum",180.95,4,"s","Resiste la corrosión y permite condensadores diminutos: todos los móviles llevan tantalio.","Cada smartphone lleva condensadores de tantalio: por eso pueden ser planos y ligeros."],
+[73,"Ta","Tántalo","Tantalum",180.95,4,"s","Resiste la corrosión y permite condensadores diminutos: todos los móviles llevan tantalio.","Cada smartphone lleva condensadores de tantalio: por eso pueden ser planos y ligeros."],
 [74,"W","Wolframio","Tungsten",183.84,4,"s","El metal con el punto de fusión más alto: 3422 °C. Filamentos de bombillas y brocas de corte.","Las bombillas antiguas llevaban filamentos de wolframio: aguantaba un blanco calor sin derretirse."],
 [75,"Re","Renio","Rhenium",186.21,4,"s","El último elemento estable descubierto (1925). Se usa en superaleaciones de turbinas de avión.","Las turbinas de los motores de reacción llevan renio: aguantan más de 1600 °C sin deformarse."],
 [76,"Os","Osmio","Osmium",190.23,4,"s","El elemento más denso de todos: 22,6 g/cm³, casi el doble que el plomo.","Una bola de osmio del tamaño de una pelota de tenis pesaría más de 3 kilos: ¡la doblarías con las manos!"],
@@ -401,7 +427,7 @@ const RAW=[
 [82,"Pb","Plomo","Lead",207.2,5,"s","Denso, blando y tóxico: se usó en tuberías, pinturas y en la gasolina de antes.","'Plumbum' en latín → plomo, plomería… y el símbolo Pb. Los romanos ya traían agua por tuberías de plomo."],
 [83,"Bi","Bismuto","Bismuth",208.98,5,"s","Forma cristales escalonados iridiscentes: el metal más 'bonito', casi tan denso como el plomo.","El bismuto cristaliza en escaleras de 90° con colores del arcoíris: las fotos más famosas de la mineralogía."],
 [84,"Po","Polonio","Polonium",209,5,"s","Radiactivo y brillante: se descubrió en 1898 y Marie Curie lo nombró así por Polonia.","Curie nombró el polonio por su país Polonia, entonces borrado del mapa Europa: un elemento con patria."],
-[85,"At","Astatio","Astatine",210,0,"s","El elemento natural más raro: se calcula que en toda la corteza terrestre nunca hay más de ~30 gramos.","El astatio solo se ha creado átomo a átomo: es el ingrediente más escaso de la Tierra."],
+[85,"At","Astato","Astatine",210,0,"s","El elemento natural más raro: se calcula que en toda la corteza terrestre nunca hay más de ~30 gramos.","El astatio solo se ha creado átomo a átomo: es el ingrediente más escaso de la Tierra."],
 [86,"Rn","Radón","Radon",222,1,"g","Gas radiactivo que brota del suelo: se acumula en sótanos y cuevas.","En casas construidas sobre granito el radón puede acumularse tanto que conviene ventilar a menudo."],
 [87,"Fr","Francio","Francium",223,2,"s","El metal natural más inestable: cada átomo desaparece en menos de 22 minutos.","Se calcula que en todo el planeta apenas hay ~30 gramos de francio: se desintegra rapidísimo."],
 [88,"Ra","Radio","Radium",226,3,"s","Brillaba en la oscuridad: se pintaban esferas de relojes y se llamaba 'milagro de la luz'.","A principios del siglo XX se pintaban esferas de relojes con radio: las trabajadoras brillaban… y se enfermaron de radiación."],
@@ -480,12 +506,14 @@ function gridPos(z){
  if(z<=36)return[4,z-18];
  if(z<=54)return[5,z-36];
  if(z<=56)return[6,z-54];
+ if(z===57)return[6,3];
  if(z<=70)return[9,z-56];
- if(z===71)return[6,3];
+ if(z===71)return[9,15];
  if(z<=86)return[6,z-68];
  if(z<=88)return[7,z-86];
+ if(z===89)return[7,3];
  if(z<=102)return[10,z-88];
- if(z===103)return[7,3];
+ if(z===103)return[10,15];
  return[7,z-100];
 }
 /* configuración electrónica (orden aufbau + excepciones famosas) */
@@ -566,6 +594,15 @@ function orbitalSVG(type){
  return out;
 }
 function setOrb(t){document.getElementById("orbWrap").innerHTML=orbitalSVG(t);SFX.tap();}
+function sizeSVG(z){
+ const v=PROP_DATA[z-1]&&PROP_DATA[z-1][0];
+ if(v==null)return'<span style="color:var(--mut);font-size:12px">Sin dato de radio</span>';
+ const sc=x=>Math.max(4,Math.round(6+x/270*30));
+ const r=sc(v),rh=sc(25);
+ return `<svg width="230" height="96" viewBox="0 0 230 96" xmlns="http://www.w3.org/2000/svg" style="flex:none">
+ <circle cx="46" cy="46" r="${rh}" fill="#334155" stroke="#94a3b8"/><text x="46" y="90" text-anchor="middle" font-size="10" fill="#8b96c9">H · 25 pm</text>
+ <circle cx="160" cy="46" r="${r}" fill="#155e75" stroke="#5eead4" stroke-width="1.5"/><text x="160" y="90" text-anchor="middle" font-size="10" fill="#8b96c9">${byZ(z).s} · ${v} pm</text></svg>`;
+}
 /* estado persistente */
 const store={
  get(k,def){try{const v=localStorage.getItem("pt_"+k);return v==null?def:JSON.parse(v)}catch(e){return def}},
@@ -752,6 +789,10 @@ function renderAch(){
 let filtroCat=null, modoLocaliza=null; // modoLocaliza={intentos}
 let modoVista="fam"; // fam | blk | est | prop
 let modoProp=null;
+/* qué elementos salen en los juegos (lantánidos, actínidos y pesados son opcionales) */
+let incLan=false,incAct=false,incPes=false;
+function inJuegos(z){if(z>=57&&z<=71)return incLan;if(z>=89&&z<=103)return incAct;if(z>=105)return incPes;return true;}
+function poolJ(){const p=ELEMENTS.filter(e=>inJuegos(e.z));return p.length>=6?p:ELEMENTS.filter(e=>FACILES.has(e.z));}
 /* Bloques s/p/d/f y colores por modo de clasificación */
 const BLKC={s:"#fbbf24",p:"#34d399",d:"#3b82f6",f:"#ec4899"};
 const ESTC={s:"#94a3b8",l:"#38bdf8",g:"#a78bfa"};
@@ -767,7 +808,7 @@ function blockOf(el){
 function colorOf(el){
  if(modoVista==="blk")return BLKC[blockOf(el)];
  if(modoVista==="est")return ESTC[el.st];
- if(modoVista==="prop"){const v=(EXTRA[el.z-1]||[])[PROP_I[modoProp]];return v==null?"#39445f":PROP_COL[modoProp].get(v);}
+ if(modoVista==="prop"){const v=propVal(el,modoProp);return v==null?"#39445f":PROP_COL[modoProp].get(v);}
  return CATS[el.c].c;
 }
 const fmtT=v=>v==null?"—":(v>0?"+":"")+v+" °C";
@@ -893,11 +934,22 @@ const EXTRA=[
 [null,null,5.0,null,"2002","JINR (Dubna)"]
 ];
 /* Coloreado por propiedad (rango azul→rojo por percentil) */
+/* Propiedades periódicas (valores escolares aproximados; null = sin dato medido) */
+const RADII=[25,31,145,105,85,70,65,60,50,38,180,150,125,110,100,100,100,71,220,180,160,140,135,140,140,140,135,135,135,135,130,125,115,115,115,88,235,200,180,155,145,145,145,130,135,140,160,155,155,145,145,140,140,108,260,215,190,185,185,185,185,185,185,180,180,180,180,180,180,180,175,155,145,135,135,130,135,135,135,150,170,175,160,165,150,120,270,220,195,180,180,175,175,175,175,175,175,175,175,175,175,175,175,155,150,150,145,145,145,140,140,140,135,140,145,150,150,155];
+const IONS=[13.598,24.587,5.392,9.323,8.298,11.26,14.534,13.618,17.423,21.565,5.139,7.646,5.986,7.865,10.487,10.36,12.968,15.76,4.341,6.113,6.561,6.828,6.746,6.767,7.434,7.902,7.881,7.64,7.726,9.394,5.999,7.9,9.815,9.752,11.814,13.999,4.177,5.695,6.217,6.634,6.759,7.092,7.28,7.361,7.459,8.337,7.576,8.994,5.786,7.344,8.608,8.951,10.451,12.13,3.894,5.212,5.577,5.539,5.473,5.525,5.582,5.644,5.67,6.15,5.864,5.939,6.022,6.108,6.184,6.254,5.426,6.825,7.55,7.864,7.834,8.438,8.967,8.959,9.226,10.438,5.967,7.417,7.286,8.417,9.32,10.749,4.073,5.279,5.5,6.08,5.89,6.194,6.07,6.026,5.974,6,6.2,6.28,6.42,6.5,6.58,6.65,4.96,5.8,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+const AFINS=[0.754,0,0.618,0,0.277,1.263,0,1.461,3.339,0,0.548,0,0.433,1.385,0.746,2.077,3.613,0,0.501,0.024,0.187,0.075,0.528,0.666,0,0.151,0.663,1.157,1.236,0,0.41,1.233,0.81,2.021,3.365,0,0.486,0.05,0.307,0.426,0.885,0.746,0.55,1.05,1.137,0.562,1.302,0,0.404,1.1,1.07,1.971,3.059,0,0.472,0.14,0.24,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0,0.322,0.815,0.15,1.08,1.57,2.13,2.307,0,0.38,0.36,0.94,1.9,2.4,0,0.47,0.1,0.35,0.5,0.5,1.13,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null];
+const METOV={85:1};
+const METN=["No metal","Poco metálico","Metalode (carácter intermedio)","Metal","Muy metálico (el más metálico de su período)"];
+const metOf=z=>METOV[z]!=null?METOV[z]:[0,4,3,3,3,2,0,0,4,4,3][byZ(z).c];
+const PROP_DATA=ELEMENTS.map(e=>[RADII[e.z-1],IONS[e.z-1],AFINS[e.z-1],metOf(e.z)]);
 const PROP_I={mp:0,dens:2,en:3};
-const PROP_N={mp:"Punto de fusión (°C)",dens:"Densidad (g/cm³)",en:"Electronegatividad (Pauling)"};
+const PROP_N={mp:"Punto de fusión (°C)",dens:"Densidad (g/cm³)",en:"Electronegatividad (Pauling)",radio:"Radio atómico (pm)",ion:"1ª energía de ionización (eV)",afin:"Afinidad electrónica (eV)",met:"Carácter metálico"};
+const PROP_U={mp:" °C",dens:" g/cm³",en:"",radio:" pm",ion:" eV",afin:" eV",met:""};
+const PROP2I={radio:0,ion:1,afin:2,met:3};
+function propVal(el,p){const t2=PROP2I[p]!=null?PROP2I[p]:PROP_I[p];const src=PROP2I[p]!=null?PROP_DATA[el.z-1]:EXTRA[el.z-1];const v=src?src[t2]:null;return v==null?null:v;}
 const PROP_COL={};
-for(const k of Object.keys(PROP_I)){
- const sorted=ELEMENTS.map(e=>(EXTRA[e.z-1]||[])[PROP_I[k]]).filter(v=>v!=null).sort((a,b)=>a-b);
+for(const k of Object.keys(PROP_N)){
+ const sorted=ELEMENTS.map(e=>propVal(e,k)).filter(v=>v!=null).sort((a,b)=>a-b);
  const m=new Map();
  sorted.forEach((v,i)=>m.set(v,`hsl(${Math.round(220-220*(i/Math.max(1,sorted.length-1)))},72%,52%)`));
  PROP_COL[k]=m;
@@ -999,12 +1051,17 @@ async function openElement(z){
    <div class="dbox"><b>Punto de ebullición</b><span>${fmtT(ex[1])}</span></div>
    <div class="dbox"><b>Densidad</b><span>${ex[2]==null?"—":ex[2]+" g/cm³"}</span></div>
    <div class="dbox"><b>Electronegatividad</b><span>${ex[3]==null?"—":ex[3]}</span></div>
+   <div class="dbox"><b>Radio atómico</b><span>${PROP_DATA[el.z-1][0]==null?"—":PROP_DATA[el.z-1][0]+" pm"}</span></div>
+   <div class="dbox"><b>1ª energía de ionización</b><span>${PROP_DATA[el.z-1][1]==null?"—":PROP_DATA[el.z-1][1]+" eV"}</span></div>
+   <div class="dbox"><b>Afinidad electrónica</b><span>${PROP_DATA[el.z-1][2]==null?"—":PROP_DATA[el.z-1][2]+" eV"}</span></div>
+   <div class="dbox"><b>Carácter metálico</b><span>${METN[PROP_DATA[el.z-1][3]]}</span></div>
    <div class="dbox"><b>Valencias comunes</b><span>${VAL[el.z-1]||"—"}</span></div>
    <div class="dbox"><b>e⁻ capa externa</b><span>${shellsOf(el.z).slice(-1)[0]}</span></div>
    <div class="dbox"><b>Estado a 25 °C</b><span>${STN[el.st]}</span></div>
    <div class="dbox"><b>Descubierto</b><span>${ex[4]||"—"}</span></div>
    <div class="dbox" style="grid-column:1/-1"><b>Descubierto por</b><span>${ex[5]||"Desconocido"}</span></div>
   </div>
+  <div class="dbox" style="margin-bottom:8px"><b>Tamaño del átomo (a escala)</b><div style="display:flex;align-items:center;justify-content:center;margin-top:8px">${sizeSVG(el.z)}</div><div style="font-size:11px;color:var(--mut);margin-top:6px;line-height:1.45">Las esferas están dibujadas a la misma escala: a mayor radio atómico, átomo más grande. La gris es la del hidrógeno (25 pm), el más pequeño; compárala con la de ${el.n}.</div></div>
   <div class="dbox" style="margin-bottom:8px"><b>Configuración electrónica</b><div class="cfg" style="margin-top:6px">${cfgHTML(el.z)}</div></div>
   <div class="dbox" style="margin-bottom:8px"><b>Capas electrónicas (modelo de Bohr)</b><div style="display:flex;gap:14px;align-items:center;margin-top:6px;justify-content:center">${shellsSVG(el.z)}<span style="font-size:16px;font-weight:800">${shellsOf(el.z).join(" · ")}</span></div><div style="font-size:11px;color:var(--mut);margin-top:6px;line-height:1.45">Modelo de Bohr (1913): los electrones se ordenan en capas de energía como peldaños de una escalera (2, 8, 18, 32…). Es una simplificación útil para aprender; el modelo real es la nube de orbitales de abajo.</div></div>
   <div class="dbox" style="margin-bottom:8px"><b>Orbital y nube de probabilidad</b>
@@ -1056,7 +1113,7 @@ let origRand=Math.random;
 /* ================= MODO RETOS (QUIZ) ================= */
 const Q_N=10;
 let quiz=null;
-function poolFor(level){return level==="exp"?ELEMENTS.slice():ELEMENTS.filter(e=>FACILES.has(e.z));}
+function poolFor(level){return level==="exp"?poolJ():ELEMENTS.filter(e=>FACILES.has(e.z));}
 function rnd(arr,k){const a=arr.slice();const out=[];while(out.length<k&&a.length){out.push(a.splice(Math.floor(Math.random()*a.length),1)[0]);}return out;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function renderQuizHome(){
@@ -1190,11 +1247,13 @@ function buildTable(id){
  const forLoc=id==="locTable";
  const pt=document.getElementById(id);if(!pt)return;
  pt.innerHTML="";
+ for(let g=1;g<=18;g++){const a=document.createElement("div");a.className="ax";a.textContent=g;a.style.gridRow=1;a.style.gridColumn=g+1;pt.appendChild(a);}
+ for(let p=1;p<=7;p++){const a=document.createElement("div");a.className="ax";a.textContent=p;a.style.gridRow=p+1;a.style.gridColumn=1;pt.appendChild(a);}
  ELEMENTS.forEach(el=>{
   const[r,c]=gridPos(el.z);
   const d=document.createElement("div");
   d.className="cell";d.dataset.z=el.z;
-  d.style.gridRow=r;d.style.gridColumn=c;
+  d.style.gridRow=r+1;d.style.gridColumn=c+1;
   let oculto=false;
   if(!forLoc){
    if(filtroCat==="favs")oculto=!favs.has(el.z);
@@ -1204,17 +1263,19 @@ function buildTable(id){
   }
   d.style.background=colorOf(el);
   d.style.opacity=oculto?".15":"1";
-  d.innerHTML=`<span class="z">${el.z}</span><span class="sy">${el.s}</span><span class="nm">${el.n}</span>`+(forLoc?"":`<span class="ms">${el.m}</span>`)+(favs.has(el.z)&&!forLoc?`<span style="position:absolute;top:2px;right:3px;font-size:10px">⭐</span>`:"");
+  const rv=!forLoc&&modoVista==="prop"&&modoProp==="radio"?PROP_DATA[el.z-1][0]:null;
+  d.innerHTML=`<span class="z">${el.z}</span>`+(rv!=null?`<span class="rsph" style="width:${Math.round(7+rv/270*26)}px;height:${Math.round(7+rv/270*26)}px"></span>`:"")+`<span class="sy">${el.s}</span><span class="nm">${el.n}</span>`+(forLoc?"":`<span class="ms">${el.m}</span>`)+(favs.has(el.z)&&!forLoc?`<span style="position:absolute;top:2px;right:3px;font-size:10px">⭐</span>`:"");
   d.title=`${el.n} (${el.z})`;
   if(forLoc||!modoLocaliza)d.onclick=()=>cellClick(el,d,forLoc);
   pt.appendChild(d);
+  if(el.z===57||el.z===89){const d2=d.cloneNode(true);d2.style.gridRow=(el.z===57?9:10)+1;d2.style.gridColumn=2;d2.onclick=d.onclick;pt.appendChild(d2);}
  });
 }
 function renderLegend(){
  const lg=document.getElementById("legend");
  if(modoVista==="prop"){
-  const sorted=ELEMENTS.map(e=>(EXTRA[e.z-1]||[])[PROP_I[modoProp]]).filter(v=>v!=null).sort((a,b)=>a-b);
-  const unit=modoProp==="mp"?" °C":(modoProp==="dens"?" g/cm³":"");
+  const sorted=ELEMENTS.map(e=>propVal(e,modoProp)).filter(v=>v!=null).sort((a,b)=>a-b);
+  const unit=PROP_U[modoProp]||"";
   const qs=[0,.25,.5,.75,1].map(p=>sorted[Math.round(p*(sorted.length-1))]);
   lg.innerHTML=`<span class="lg on" style="cursor:default">${PROP_N[modoProp]} — de menor (azul) a mayor (rojo):</span>`+
    qs.map((v,i)=>`<span class="lg on" style="cursor:default"><span class="dot" style="background:hsl(${Math.round(220-220*i/4)},72%,52%)"></span>${v}${unit}</span>`).join("")+
@@ -1265,7 +1326,7 @@ function renderMemHome(){
 }
 function startMem(){
  SFX.tap();
- const picks=rnd(ELEMENTS,8);
+ const picks=rnd(poolJ(),8);
  let cards=[];
  picks.forEach(e=>{cards.push({k:"n",t:e.n,par:e.z});cards.push({k:"s",t:e.s,par:e.z});});
  cards=shuffle(cards.map((c,i)=>({...c,i})));
@@ -1357,7 +1418,7 @@ function nextLoc(){
  loc.qi++;
  if(loc.qi>LOC_N)return endLoc();
  modoLocaliza={intentos:0};
- const t=ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)];
+ const pj=poolJ();const t=pj[Math.floor(Math.random()*pj.length)];
  loc.target=t;loc.revealed=false;
  const hints=[];
  hints.push(CATS[t.c].n);
@@ -1422,10 +1483,79 @@ function renderHelp(){
  <p><b>🎯 Localízalo</b> — Busca el elemento en la tabla. Si fallas, te dan más pistas hasta que lo encuentres.</p>
  <p><b>✍️ Escribe</b> — Te sale el símbolo (o el nombre) y lo escribes: las sugerencias se acotan mientras escribes. Enseña las dos direcciones: símbolo↔nombre.</p>
  <p><b>🔤 Símbolos</b> — Elige el símbolo correcto entre cuatro opciones, con la foto del elemento.</p>
+ <p><b>💡 Trucos</b> — Reglas mnemotécnicas para memorizar los grupos (como «Fútbol Club Barcelona I Atlético» para los halógenos), la canción de la tabla con modo «canturrear» y los nombres de los grupos 13 a 16.</p>
  <p><b>🔁 Repaso inteligente</b> — Los elementos que fallas vuelven a salir hasta que los domines.</p>
  <p style="color:var(--mut)"><b>🎵</b> pulsa para música (modo aleatorio) o mantén pulsado para elegir canción · <b>🔊</b> efectos · <b>🏆</b> logros · En PC: flechas ←/→ entre elementos, teclas A-D en los tests. En el móvil puedes añadirlo a la pantalla de inicio.</p>
  </div>
  <div class="navrow"><button class="btn ghost grow" onclick="document.getElementById('helpOv').classList.remove('open')">¡Entendido!</button></div>`;
+}
+/* ================= TRUCOS: REGLAS MNEMOTÉCNICAS Y CANCIÓN ================= */
+const TRUCOS=[
+ {g:"Grupo 17 · Halógenos",els:"F · Cl · Br · I · At",phrase:"⚽ «Fútbol Club Barcelona I Atlético»",note:"La regla más famosa: cada palabra empieza por el símbolo de un halógeno (Flúor, Cloro, Bromo, Yodo y Astato). Compartida por un amigo químico."},
+ {g:"Grupo 1 · Metales alcalinos",els:"Li · Na · K · Rb · Cs · Fr",phrase:"🔥 «LiNa Kun-Ru, Sen-So-Fre»",note:"Cántalo rápido y seguido (li-na-kun-ru-sen-so-fre), como un hechizo. Todos reaccionan violentamente con el agua."},
+ {g:"Grupo 2 · Alcalinotérreos",els:"Be · Mg · Ca · Sr · Ba · Ra",phrase:"🦴 «Be-Ma-ca-Se-Ba-Ra»",note:"Cántalo como una receta: BE-ma-ca-se-BA-ra. Están en los huesos (Ca, Mg) y en los fuegos artificiales (Sr, Ba)."},
+ {g:"Grupo 18 · Gases nobles",els:"He · Ne · Ar · Kr · Xe · Rn",phrase:"🎈 «He-Ne-Ar… Kr-Xe… Ra-dón»",note:"Con ritmo de cumbia y pausas: HE-ne-AR (pausa), KRXE (pausa), RRAN. Ninguno reacciona: por eso los neones brillan sin quemarse."},
+ {g:"Grupo 16 · Calcógenos",els:"O · S · Se · Te · Po",phrase:"🟤 «O-S-se-TE-po»",note:"Se canturrea O-ES-se-TE-po. Van del oxígeno (respiración y agua) al polonio (radioactivo)."},
+ {g:"Grupo 15 · Pnicnógenos",els:"N · P · As · Sb · Bi",phrase:"🌿 «Ni-Fe-AS-SB-BI»",note:"Se canta NI-fe-AS-SB-BI. El nitrógeno y el fósforo construyen el ADN y los huesos."},
+ {g:"Grupo 14 · Carbonoideos",els:"C · Si · Ge · Sn · Pb",phrase:"💻 «CE-si-GE-sin-PE-fe-le»",note:"Del carbono (la vida) al silicio (los chips) y al plomo (las baterías)."},
+ {g:"Grupo 13 · Boroideos",els:"B · Al · Ga · In · Tl",phrase:"🥫 «BA-lal-GA-in-TI-le»",note:"Se canturrea BA-lal-ga-IN-ti-le. El aluminio es el metal más abundante de la corteza terrestre."}
+];
+const CANCION=[
+ "(ritmo: palmas, 4/4 — cántalo en voz alta)",
+ "H-He: ¡empieza la lista!",
+ "Li-Be-B-C-N-O-F-Ne,",
+ "Na-Mg-Al-Si-P-S-Cl-Ar,",
+ "K-Ca-Sc-Ti-V-Cr-Mn-Fe-Co-Ni-Cu-Zn,",
+ "Ga-Ge-As-Se-Br-Kr,",
+ "Rb-Sr-Y-Zr-Nb-Mo-Tc-Ru-Rh-Pd-Ag-Cd,",
+ "In-Sn-Sb-Te-I-Xe,",
+ "Cs-Ba… ¡y La y Ac al grupo tres!",
+ "Ce-Pr-Nd-Pm-Sm-Eu-Gd-Tb-Dy-Ho-Er-Tm-Yb-Lu,",
+ "Hf-Ta-W-Re-Os-Ir-Pt-Au-Hg-Tl-Pb-Bi-Po-At-Rn,",
+ "Fr-Ra… ¡y Ac al grupo tres!",
+ "Th-Pa-U-Np-Pu-Am-Cm-Bk-Cf-Es-Fm-Md-No-Lr,",
+ "Rf-Db-Sg-Bh-Hs-Mt-Ds-Rg-Cn-Nh-Fl-Mc-Lv-Ts-Og.",
+ "¡La tabla periódica se aprende canturreando!"
+];
+function renderTrucos(){
+ const t=document.getElementById("truHome");if(!t)return;
+ t.innerHTML=`
+ <div class="hero"><h2>💡 Trucos para memorizar</h2><p>Reglas mnemotécnicas, la canción de la tabla periódica y los nombres de los grupos. Lo que usan los colegas para no perder nunca un símbolo.</p></div>
+ <div class="card"><b>📚 Los grupos y sus nombres</b>
+  <div style="font-size:13px;line-height:1.8;margin-top:6px">
+   <b>1</b> Metales alcalinos · <b>2</b> Alcalinotérreos · <b>3-12</b> Metales de transición ·
+   <b>13</b> Boroideos (terreos) · <b>14</b> Carbonoideos · <b>15</b> Pnicnógenos (nitrogenoideos) ·
+   <b>16</b> Calcógenos (anfígenos) · <b>17</b> Halógenos · <b>18</b> Gases nobles.
+   <br>Los <b>períodos</b> son las filas (del 1 al 7) y los <b>grupos</b> las columnas (del 1 al 18): ahora van numerados arriba y a la izquierda de la tabla.
+  </div></div>
+ ${TRUCOS.map(x=>`<div class="card"><b>${x.g}</b> <span style="color:var(--mut);font-size:12px">(${x.els})</span><div style="font-size:16px;font-weight:800;margin:6px 0">${x.phrase}</div><div style="font-size:12.5px;color:var(--mut);line-height:1.5">${x.note}</div></div>`).join("")}
+ <div class="card"><b>🎤 La canción de la tabla periódica</b>
+  <pre style="white-space:pre-wrap;font-size:13px;line-height:1.7;margin:8px 0">${CANCION.join("\n")}</pre>
+  <button class="btn grow" id="btnChant">▶️ Canturrear con ritmo (los 118 elementos)</button>
+  <div style="font-size:12px;color:var(--mut);margin-top:6px">Se muestran los símbolos uno a uno al ritmo de un golpe: repítelos en voz alta. Es la técnica de las «canciones chorras» de YouTube, hecha a medida.</div>
+ </div>
+ <div class="hint">Regla mnemotécnica = frase tonta pero vívida: el cerebro recuerda mejor lo raro, con ritmo e imágenes. Úsalos antes del examen (y en el examen, si los necesita).</div>`;
+ document.getElementById("btnChant").onclick=()=>{SFX.tap();startChant();};
+}
+/* modo canturrear */
+let chantT=null,chantI=0;
+function chantKick(){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(160,c.currentTime);o.frequency.exponentialRampToValueAtTime(48,c.currentTime+.09);g.gain.setValueAtTime(.22,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.1);o.connect(g);g.connect(c.destination);o.start(c.currentTime);o.stop(c.currentTime+.12);}catch(e){}}
+function chantTick(){
+ if(chantI>=118){stopChant();SFX.win();return;}
+ const el=byZ(chantI+1);chantI++;
+ document.getElementById("chantBig").textContent=el.s;
+ document.getElementById("chantName").textContent=el.n+" · número atómico "+el.z;
+ document.getElementById("chantProg").textContent=chantI+" / 118";
+ chantKick();
+}
+function startChant(){chantI=0;document.getElementById("chantOv").classList.add("open");chantTick();chantT=setInterval(chantTick,600);}
+function stopChant(){if(chantT){clearInterval(chantT);chantT=null;}const o=document.getElementById("chantOv");if(o)o.classList.remove("open");}
+function initJuegoFilters(){
+ [["jLan","jlan",v=>incLan=v],["jAct","jact",v=>incAct=v],["jPes","jpes",v=>incPes=v]].forEach(([id,key,set])=>{
+  const cb=document.getElementById(id);if(!cb)return;
+  cb.checked=!!store.get(key,false);
+  cb.onchange=()=>{set(cb.checked);store.set(key,cb.checked);SFX.tap();toast(cb.checked?"✅ Incluidos en los juegos":"🚫 Excluidos de los juegos");};
+ });
 }
 /* ================= HISTORIA DE LA QUÍMICA (preguntas extra) ================= */
 const HIST=[
@@ -1492,8 +1622,8 @@ function showView(v){
 }
 function init(){
  renderLegend();renderTable();updColl();
- renderQuizHome();renderMemHome();renderLocHome();renderWriteHome();renderSymHome();
- initSearch();updAudioBtns();
+ renderQuizHome();renderMemHome();renderLocHome();renderWriteHome();renderSymHome();renderTrucos();
+ initSearch();updAudioBtns();initJuegoFilters();
  document.querySelectorAll("#vmode button").forEach(b=>{
   b.onclick=()=>{modoVista=b.dataset.m;modoProp=b.dataset.p||null;filtroCat=null;SFX.tap();
    document.querySelectorAll("#vmode button").forEach(x=>x.classList.toggle("on",x===b));
