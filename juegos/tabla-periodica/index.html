@@ -315,6 +315,7 @@ a{color:var(--acc)}
   <section class="view" id="v-write"><div id="writeHome"></div><div id="writeGame" style="display:none"></div></section>
   <section class="view" id="v-sym"><div id="symHome"></div><div id="symGame" style="display:none"></div></section>
   <section class="view" id="v-trucos"><div id="truHome"></div></section>
+  <section class="view" id="v-lab"><div id="labHome"></div><div id="atomGame" style="display:none"></div><div id="tendGame" style="display:none"></div></section>
 </main>
 <nav id="nav">
   <button data-v="explore" class="on"><span class="ic">🔍</span>Explora</button>
@@ -324,6 +325,7 @@ a{color:var(--acc)}
   <button data-v="write"><span class="ic">✍️</span>Escribe</button>
   <button data-v="sym"><span class="ic">🔤</span>Símbolos</button>
   <button data-v="trucos"><span class="ic">💡</span>Trucos</button>
+  <button data-v="lab"><span class="ic">⚛️</span>Lab</button>
 </nav>
 <div class="overlay" id="elOv"><div class="sheet" id="elSheet"></div></div>
 <div class="overlay" id="achOv"><div class="sheet" id="achSheet"></div></div>
@@ -1484,12 +1486,235 @@ function renderHelp(){
  <p><b>✍️ Escribe</b> — Te sale el símbolo (o el nombre) y lo escribes: las sugerencias se acotan mientras escribes. Enseña las dos direcciones: símbolo↔nombre.</p>
  <p><b>🔤 Símbolos</b> — Elige el símbolo correcto entre cuatro opciones, con la foto del elemento.</p>
  <p><b>💡 Trucos</b> — Reglas mnemotécnicas para memorizar los grupos (como «Fútbol Club Barcelona I Atlético» para los halógenos), la canción de la tabla con modo «canturrear» y los nombres de los grupos 13 a 16.</p>
+ <p><b>⚛️ Laboratorio</b> — «Arma el átomo»: coloca los electrones en los orbitales y descubre las excepciones (Cr, Cu…). «Duelo de tendencias»: compara radio, ionización o electronegatividad entre dos elementos y aprende las reglas de la tabla.</p>
  <p><b>🔁 Repaso inteligente</b> — Los elementos que fallas vuelven a salir hasta que los domines.</p>
  <p style="color:var(--mut)"><b>🎵</b> pulsa para música (modo aleatorio) o mantén pulsado para elegir canción · <b>🔊</b> efectos · <b>🏆</b> logros · En PC: flechas ←/→ entre elementos, teclas A-D en los tests. En el móvil puedes añadirlo a la pantalla de inicio.</p>
  </div>
  <div class="navrow"><button class="btn ghost grow" onclick="document.getElementById('helpOv').classList.remove('open')">¡Entendido!</button></div>`;
 }
-/* ================= TRUCOS: REGLAS MNEMOTÉCNICAS Y CANCIÓN ================= */
+/* ================= LABORATORIO: ARMA EL ÁTOMO + DUELO DE TENDENCIAS ================= */
+const SUBS=[["1s",2],["2s",2],["2p",6],["3s",2],["3p",6],["4s",2],["3d",10],["4p",6],["5s",2],["4d",10],["5p",6],["6s",2],["4f",14],["5d",10],["6p",6],["7s",2],["5f",14],["6d",10],["7p",6]];
+const BOXES={s:1,p:3,d:5,f:7};
+const SUPD="⁰¹²³⁴⁵⁶⁷⁸⁹";
+const sup2=n=>String(n).split("").map(d=>SUPD[+d]).join("");
+function aufbauCounts(z){const m={};let rem=z;for(const[nb,cap]of SUBS){if(rem<=0)break;const k=Math.min(rem,cap);m[nb]=k;rem-=k;}return m;}
+function realCounts(z){
+ const c=CFG_EX[z];
+ if(!c)return aufbauCounts(z);
+ const core=[2,10,18,36,54,86].filter(n=>n<z).pop()||0;
+ const m=aufbauCounts(core);
+ const cc=c.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g,ch=>String(SUPD.indexOf(ch)));
+ const re=/(\d)([spdf])(\d+)/g;let x;while((x=re.exec(cc)))m[x[1]+x[2]]=+x[3];
+ return m;
+}
+function cfgStr(m){return SUBS.filter(([nb])=>m[nb]).map(([nb])=>nb+sup2(m[nb])).join(" ")||"—";}
+function sameCfg(a,b){const ks=new Set([...Object.keys(a),...Object.keys(b)]);for(const k of ks)if((a[k]||0)!==(b[k]||0))return false;return true;}
+function renderLab(){
+ const t=document.getElementById("labHome");if(!t)return;
+ const ba=store.get("best_atom",0),bt=store.get("best_tend",0);
+ t.innerHTML=`
+ <div class="hero"><h2>⚛️ Laboratorio</h2><p>Dos juegos para entender cómo están hechos los átomos: construye configuraciones electrónicas y gana duelos de propiedades periódicas.</p></div>
+ <div class="card"><b>🧩 Arma el átomo</b><div style="font-size:13px;color:var(--mut);margin:6px 0;line-height:1.5">Te sale un elemento: coloca sus electrones en los orbitales (1s, 2s, 2p…) tocando las casillas, como en clase pero interactivo. ¿Hay excepciones? Las descubrirás tú solo.</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${ba?`<span class="pill">🏅 Récord: ${ba}/${AT_N}</span>`:""}<button class="btn grow" id="at1">⚡ Primeros 36</button><button class="btn grow" id="at2">🔬 Todos</button></div></div>
+ <div class="card"><b>⚡ Duelo de tendencias</b><div style="font-size:13px;color:var(--mut);margin:6px 0;line-height:1.5">Dos elementos se enfrentan: ¿cuál tiene mayor radio atómico, energía de ionización, afinidad o carácter metálico? Aprendes las reglas de la tabla mientras juegas.</div>
+  <div class="row" style="gap:8px;flex-wrap:wrap">${bt?`<span class="pill">🏅 Récord: ${bt}/${TD_N}</span>`:""}<button class="btn grow" id="td1">🎮 Jugar</button></div></div>
+ <div class="hint">Los elementos que fallas vuelven a salir (repaso inteligente). Si activas lantánidos, actínidos o pesados en Explora, también salen aquí.</div>`;
+ document.getElementById("at1").onclick=()=>startAtom("f");
+ document.getElementById("at2").onclick=()=>startAtom("x");
+ document.getElementById("td1").onclick=()=>startTend();
+}
+/* ---- Arma el átomo ---- */
+const AT_N=8;
+let atom=null;
+function startAtom(level){
+ SFX.tap();
+ const pool=poolJ().filter(e=>level==="f"?e.z<=36:true);
+ atom={level,pool:pool.length?pool:poolJ(),qi:0,score:0,placed:{},tries:0,locked:false,hint:null};
+ document.getElementById("labHome").style.display="none";
+ document.getElementById("atomGame").style.display="block";
+ nextAtom();
+}
+function nextAtom(){
+ atom.qi++;
+ if(atom.qi>AT_N)return endAtom();
+ const el=pickFrom(atom.pool);
+ atom.el=el;atom.placed={};atom.tries=0;atom.locked=false;atom.hint=null;
+ const g=document.getElementById("atomGame");
+ g.innerHTML=`
+ <div class="scorebar"><span class="pill" id="atProg">${atom.qi}/${AT_N}</span><span class="pill" id="atScore">✅ ${atom.score}</span><span class="grow"></span><button class="btn ghost small" id="atQuit">Salir</button></div>
+ <div class="card center" style="margin-top:8px">
+  <div style="font-size:11.5px;color:var(--mut);letter-spacing:.5px">ARMA ESTE ÁTOMO — COLOCA SUS ELECTRONES</div>
+  <div class="big" style="font-size:32px;margin:4px 0">${el.s} · ${el.n}</div>
+  <div style="font-size:13px;color:var(--mut)">Número atómico <b>${el.z}</b> = <b>${el.z} electrones</b>. Toca las casillas para meter electrones (↑, luego ↓); el botón − quita uno.</div>
+ </div>
+ <div class="card" id="atSubs" style="margin-top:8px"></div>
+ <div class="card" style="margin-top:8px"><b>Tu configuración:</b> <span id="atCfg" style="font-size:14px">—</span>
+  <div class="row" style="margin-top:8px;gap:8px"><button class="btn ghost small" id="atClear">🧹 Vaciar</button><button class="btn ghost small" id="atHint">💡 Pista</button><button class="btn grow" id="atCheck">✅ Comprobar</button></div>
+ </div>
+ <div id="atFb"></div>`;
+ document.getElementById("atQuit").onclick=backLab;
+ document.getElementById("atClear").onclick=()=>{atom.placed={};atom.hint=null;SFX.tap();drawAtomSubs();};
+ document.getElementById("atHint").onclick=atomHint;
+ document.getElementById("atCheck").onclick=atomCheck;
+ drawAtomSubs();
+}
+function drawAtomSubs(){
+ const w=document.getElementById("atSubs");if(!w)return;
+ const z=atom.el.z;
+ const tgt=aufbauCounts(z);
+ let idx=0;SUBS.forEach(([nb],i)=>{if(tgt[nb])idx=i;});
+ const shown=SUBS.slice(0,Math.min(SUBS.length,idx+3));
+ w.innerHTML=`<div style="font-size:12px;color:var(--mut);margin-bottom:4px">Orbitales — toca una casilla para meter un electrón:</div>`+
+ shown.map(([nb,cap])=>{
+  const n=atom.placed[nb]||0;
+  const boxes=BOXES[nb[1]];
+  let bx="";
+  for(let i=0;i<boxes;i++){
+   const hasUp=i<Math.min(n,boxes),hasDown=i<Math.max(0,n-boxes);
+   const arrow=hasUp&&hasDown?"↑↓":hasUp?"↑":"";
+   bx+=`<span data-nb="${nb}" class="obx" style="display:inline-grid;place-items:center;width:26px;height:30px;border:1px solid var(--line);border-radius:5px;margin:2px;font-size:15px;font-weight:800;background:#0d1430;cursor:pointer;color:var(--acc2)">${arrow||"&nbsp;"}</span>`;
+  }
+  return `<div style="display:flex;align-items:center;gap:4px;margin:4px 0;${atom.hint===nb?"outline:2px solid var(--acc);border-radius:8px;padding:2px":""}">
+   <span style="width:34px;font-weight:800;font-size:13px">${nb}</span>${bx}
+   <button data-nb="${nb}" class="obxminus" style="width:24px;height:24px;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer">−</button>
+   <span style="font-size:11px;color:var(--mut)">${n}/${cap}</span>
+  </div>`;
+ }).join("");
+ w.querySelectorAll("[data-nb]").forEach(el=>{
+  el.onclick=()=>{
+   if(atom.locked)return;
+   const nb=el.getAttribute("data-nb");
+   const cap=SUBS.find(s=>s[0]===nb)[1];
+   const cur=atom.placed[nb]||0;
+   if(el.classList.contains("obxminus")){if(cur>0){atom.placed[nb]=cur-1;atom.hint=null;SFX.tap();drawAtomSubs();}}
+   else if(cur<cap){atom.placed[nb]=cur+1;atom.hint=null;SFX.tap();drawAtomSubs();}
+  };
+ });
+ updAtomCfg();
+}
+function updAtomCfg(){const cfg=document.getElementById("atCfg");if(cfg)cfg.textContent=cfgStr(atom.placed);}
+function atomHint(){
+ if(atom.locked)return;
+ const tgt=aufbauCounts(atom.el.z);
+ const nb=SUBS.find(([n])=>(atom.placed[n]||0)<(tgt[n]||0));
+ atom.hint=nb?nb[0]:null;SFX.tap();drawAtomSubs();
+ const f=document.getElementById("atFb");
+ if(f&&atom.hint)f.innerHTML=`<div class="fact" style="margin-top:10px">💡 Rellena primero el orbital <b>${atom.hint}</b> (el orden de energía va de menor a mayor).</div>`;
+}
+function atomCheck(){
+ if(atom.locked)return;
+ const z=atom.el.z;
+ const total=SUBS.reduce((s,[nb])=>s+(atom.placed[nb]||0),0);
+ const fb=document.getElementById("atFb");
+ if(total!==z){SFX.bad();fb.innerHTML=`<div class="fact" style="margin-top:10px">Has colocado <b>${total}</b> electrones y el átomo de ${atom.el.n} tiene <b>${z}</b>. ${total<z?"Faltan "+(z-total)+".":"Sobran "+(total-z)+"."}</div>`;return;}
+ const au=aufbauCounts(z),re=realCounts(z);
+ if(sameCfg(atom.placed,au)||sameCfg(atom.placed,re)){
+  atom.locked=true;atom.score++;
+  recordAns(z,true);SFX.win();
+  const isExc=!sameCfg(au,re);
+  const ls=lastSubshell(z);
+  const sc=document.getElementById("atScore");if(sc)sc.textContent="✅ "+atom.score;
+  fb.innerHTML=`<div class="fact" style="margin-top:10px">${isExc?"🌟 <b>¡EXCEPCIÓN ENCONTRADA!</b> ":"✅ <b>¡Correcto!</b> "}${atom.el.n}: <b>${cfgStr(re)}</b>.${isExc?" Has colocado la configuración real, ¡no la del principio de Aufbau! El salto de un electrón ocurre cuando los orbitales están casi medio o totalmente llenos (más estable). ":""}<br>💡 ${atom.el.f}
+   <div style="margin-top:8px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap">${orbitalSVG(ls.t)}<span style="font-size:12px;color:var(--mut)">Su último electrón entra en un orbital <b>${ls.n}${ls.t}</b>.</span></div>
+   <div class="navrow" style="margin-top:10px"><button class="btn grow" onclick="nextAtom()">Siguiente átomo →</button></div></div>`;
+ }else{
+  atom.tries++;recordAns(z,false);SFX.bad();
+  fb.innerHTML=`<div class="fact" style="margin-top:10px">❌ Todavía no. Has escrito: <b>${cfgStr(atom.placed)}</b>. Solo importa cuántos electrones tiene cada orbital (las flechas ↑↓ pueden ir en cualquier casilla). ¡Inténtalo otra vez!</div>`;
+ }
+}
+function endAtom(){
+ const best=store.get("best_atom",0);
+ if(atom.score>best)store.set("best_atom",atom.score);
+ document.getElementById("atomGame").innerHTML=`<div class="hero"><h2>🧩 ${atom.score}/${AT_N} átomos armados</h2><p>${atom.score>=AT_N?"¡Dominas la configuración electrónica!":atom.score>=5?"¡Muy bien! Las excepciones (Cr, Cu…) son el siguiente nivel.":"La química se aprende intentándolo: ¡reintenta!"}</p></div><div class="navrow"><button class="btn grow" onclick="backLab()">Volver al laboratorio</button></div>`;
+ SFX.ok();
+}
+/* ---- Duelo de tendencias ---- */
+const TD_N=10;
+const TENDS=[
+ {p:"radio",n:"radio atómico",q:"¿Cuál tiene el MAYOR radio atómico?",get:z=>PROP_DATA[z-1][0],u:" pm",why:"El radio atómico crece hacia abajo (más capas electrónicas) y hacia la izquierda (menos protones tirando de los electrones)."},
+ {p:"ion",n:"energía de ionización",q:"¿Cuál necesita MÁS energía para arrancarle un electrón?",get:z=>PROP_DATA[z-1][1],u:" eV",why:"La energía de ionización crece hacia arriba y a la derecha: los átomos pequeños y con más protones sujetan fuerte a sus electrones."},
+ {p:"afin",n:"afinidad electrónica",q:"¿Cuál gana más energía al aceptar un electrón?",get:z=>PROP_DATA[z-1][2],u:" eV",why:"La afinidad electrónica suele crecer hacia arriba y a la derecha (los halógenos son los campeones). Ojo con la anomalía: el cloro supera al flúor."},
+ {p:"met",n:"carácter metálico",q:"¿Cuál es MÁS metálico?",get:z=>PROP_DATA[z-1][3],u:"",why:"El carácter metálico crece hacia abajo y a la izquierda: es cuánto «quiere» perder electrones el átomo."},
+ {p:"en",n:"electronegatividad",q:"¿Cuál atrae más los electrones (más electronegativo)?",get:z=>EXTRA[z-1][3],u:"",why:"La electronegatividad crece hacia arriba y a la derecha: el flúor es el elemento más electronegativo de toda la tabla."}
+];
+let tend=null;
+function startTend(){
+ SFX.tap();
+ tend={qi:0,score:0,locked:false};
+ document.getElementById("labHome").style.display="none";
+ document.getElementById("tendGame").style.display="block";
+ nextTend();
+}
+function posTxt(z){const[r,c]=gridPos(z);let per,grp;if(r===9){per=6;grp=3;}else if(r===10){per=7;grp=3;}else{per=r;grp=c;}return "período "+per+", grupo "+grp;}
+function duelSph(z){const v=PROP_DATA[z-1][0];if(v==null)return"";const r=Math.max(6,Math.round(8+v/270*32));const S=r*2+8;return `<svg width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" style="flex:none"><circle cx="${r+4}" cy="${r+4}" r="${r}" fill="#155e75" stroke="#5eead4" stroke-width="1.5"/></svg>`;}
+function tendCard(e,tt){
+ const sph=tt.p==="radio";
+ return `<div class="card tcard" data-z="${e.z}" style="flex:1;text-align:center;cursor:pointer;border:2px solid var(--line);padding:12px 6px">
+  ${sph?`<div style="display:flex;justify-content:center;align-items:center;height:76px">${duelSph(e.z)}</div>`:""}
+  <div class="big" style="font-size:32px">${e.s}</div>
+  <div style="font-weight:800;font-size:14px;margin-top:2px">${e.n}</div>
+  <div style="color:var(--mut);font-size:11px;margin-top:2px">${posTxt(e.z)}</div>
+  <div id="val${e.s}" style="margin-top:8px;font-size:16px;font-weight:800;color:var(--acc2)">?</div>
+ </div>`;
+}
+function nextTend(){
+ tend.qi++;
+ if(tend.qi>TD_N)return endTend();
+ tend.locked=false;
+ const pool=poolJ();
+ let pair=null,tt=null;
+ for(let i=0;i<40&&!pair;i++){
+  tt=TENDS[Math.floor(Math.random()*TENDS.length)];
+  const ps=rnd(pool,2);
+  const va=tt.get(ps[0].z),vb=tt.get(ps[1].z);
+  if(va!=null&&vb!=null&&va!==vb)pair={a:ps[0],b:ps[1]};
+ }
+ if(!pair){tend.qi--;return nextTend();}
+ tend.t=tt;tend.a=pair.a;tend.b=pair.b;
+ const g=document.getElementById("tendGame");
+ g.innerHTML=`
+ <div class="scorebar"><span class="pill">Ronda ${tend.qi}/${TD_N}</span><span class="pill" id="tdScore">✅ ${tend.score}</span><span class="grow"></span><button class="btn ghost small" id="tdQuit">Salir</button></div>
+ <div class="card center" style="margin-top:8px">
+  <div style="font-size:11.5px;color:var(--mut);letter-spacing:.5px">DUELO DE TENDENCIAS — ${tt.n.toUpperCase()}</div>
+  <div style="font-size:19px;font-weight:800;margin-top:6px">${tt.q}</div>
+ </div>
+ <div class="row" style="margin-top:10px;gap:10px">${tendCard(tend.a,tt)}${tendCard(tend.b,tt)}</div>
+ <div id="tdFb"></div>`;
+ document.getElementById("tdQuit").onclick=backLab;
+ g.querySelectorAll(".tcard").forEach(c=>{c.onclick=()=>tendAnswer(+c.dataset.z);});
+}
+function tendAnswer(z){
+ if(!tend||tend.locked)return;
+ tend.locked=true;
+ const tt=tend.t,a=tend.a,b=tend.b;
+ const va=tt.get(a.z),vb=tt.get(b.z);
+ const hi=va>vb?a:b,lo=va>vb?b:a,vh=Math.max(va,vb),vl=Math.min(va,vb);
+ const ok=z===hi.z;
+ if(ok)tend.score++;
+ recordAns(ok?hi.z:lo.z,ok);
+ if(ok)SFX.ok();else SFX.bad();
+ const ea=document.getElementById("val"+a.s),eb=document.getElementById("val"+b.s);
+ if(ea)ea.textContent=va+(tt.u||"");
+ if(eb)eb.textContent=vb+(tt.u||"");
+ document.querySelectorAll("#tendGame .tcard").forEach(c=>{
+  const zz=+c.dataset.z;
+  c.style.borderColor=zz===hi.z?"#34d399":zz===lo.z?"#fb7185":"var(--line)";
+ });
+ const sc=document.getElementById("tdScore");if(sc)sc.textContent="✅ "+tend.score;
+ const fb=document.getElementById("tdFb");
+ if(fb)fb.innerHTML=`<div class="fact" style="margin-top:10px">${ok?"✅ <b>¡Sí!</b> ":"❌ <b>No…</b> "}<b>${hi.n}</b> — ${hi.s} (${hi.n}) — gana: <b>${vh}${tt.u||""}</b> frente a ${vl}${tt.u||""} de ${lo.n}.<br>💡 ${tt.why} ${hi.n} está en ${posTxt(hi.z)} y ${lo.n} en ${posTxt(lo.z)}.<div class="navrow" style="margin-top:10px"><button class="btn grow" onclick="nextTend()">Siguiente ronda →</button></div></div>`;
+}
+function endTend(){
+ const best=store.get("best_tend",0);
+ if(tend.score>best)store.set("best_tend",tend.score);
+ document.getElementById("tendGame").innerHTML=`<div class="hero"><h2>⚡ ${tend.score}/${TD_N} aciertos</h2><p>${tend.score>=9?"¡Eres un maestro de las tendencias periódicas!":tend.score>=6?"¡Muy bien! Las reglas van entrando: abajo y a la izquierda, metales.":"Repasa las reglas en la pestaña Trucos y vuelve a intentarlo."}</p></div><div class="navrow"><button class="btn grow" onclick="backLab()">Volver al laboratorio</button></div>`;
+ SFX.ok();
+}
+function backLab(){
+ const a=document.getElementById("atomGame"),t=document.getElementById("tendGame"),h=document.getElementById("labHome");
+ if(a)a.style.display="none";if(t)t.style.display="none";if(h)h.style.display="block";
+ renderLab();
+}/* ================= TRUCOS: REGLAS MNEMOTÉCNICAS Y CANCIÓN ================= */
 const TRUCOS=[
  {g:"Grupo 1 · Metales alcalinos (+ hidrógeno)",els:"H · Li · Na · K · Rb · Cs · Fr",phrase:"«Hola LiNa, K RuBén se CaSa con Fran»",note:"Otra versión: «Hay Limones y Naranjas Ke Robaron César y Fran». Cada palabra esconde el símbolo de un metal alcalino (el hidrógeno también va en el grupo 1, arriba del todo).",more:[{p:"LiNa Ke es Rubia Casó en Francia",s:"Anales de Química"},{p:"Hola, Lina. Somos personas raras, curiosas y frikis",s:"Escuela de la Memoria"}]},
  {g:"Grupo 2 · Alcalinotérreos",els:"Be · Mg · Ca · Sr · Ba · Ra",phrase:"«Bea, me gusta la calva del Sr. BaRa»",note:"Otra versión: «Begoña mangó en casa del Sr. BaRa». El calcio (Ca) forma los huesos y el estroncio y el bario dan color a los fuegos artificiales.",more:[{p:"Beto Mágico Canta Sobre Barcos Raros",s:"Cursealo"},{p:"Beo Magníficos Cazadores eStrujar Barias Ratas",s:"Amigos de la Química"}]},
@@ -1628,7 +1853,7 @@ function showView(v){
 }
 function init(){
  renderLegend();renderTable();updColl();
- renderQuizHome();renderMemHome();renderLocHome();renderWriteHome();renderSymHome();renderTrucos();
+ renderQuizHome();renderMemHome();renderLocHome();renderWriteHome();renderSymHome();renderTrucos();renderLab();
  initSearch();updAudioBtns();initJuegoFilters();
  document.querySelectorAll("#vmode button").forEach(b=>{
   b.onclick=()=>{modoVista=b.dataset.m;modoProp=b.dataset.p||null;filtroCat=null;SFX.tap();
